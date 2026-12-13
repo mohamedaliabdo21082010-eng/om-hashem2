@@ -1,40 +1,25 @@
-// اسم صورة الأكل زي ما هي عندك على جيت هاب بالظبط
 const foodImg = "./food.jpg.png";
-
-// إعدادات اللغة الافتراضية
 let currentLang = localStorage.getItem('omHashemLang') || 'ar';
 
-// قاموس الترجمة للواجهة
 const translations = {
     ar: {
-        addCart: "أضف للسلة",
-        emptyCart: "السلة فارغة حالياً",
-        total: "الإجمالي:",
-        delivery: "دليفري",
-        pickup: "استلام من المطعم",
-        namePlace: "الاسم بالكامل",
-        phonePlace: "رقم الهاتف",
-        addressPlace: "العنوان بالتفصيل (للدليفري فقط)",
-        confirmBtn: "تأكيد وإرسال الطلب عبر واتساب",
-        toastMsg: "تمت الإضافة إلى السلة بنجاح",
-        currency: "ج.م"
+        addCart: "أضف للسلة", emptyCart: "السلة فارغة حالياً", total: "الإجمالي:",
+        delivery: "دليفري", pickup: "استلام من المطعم", namePlace: "الاسم بالكامل",
+        phonePlace: "رقم الهاتف", addressPlace: "العنوان بالتفصيل (للدليفري فقط)",
+        confirmBtn: "تأكيد وإرسال الطلب عبر واتساب", toastMsg: "تمت الإضافة إلى السلة بنجاح",
+        currency: "ج.م", addressTitle: "📍 عنوان المطعم:", addressText: "مطعم أم هاشم - مدينة بدر، بجوار الخزان", 
+        mapBtn: "🗺️ عرض على الخريطة"
     },
     en: {
-        addCart: "Add to Cart",
-        emptyCart: "Cart is empty",
-        total: "Total:",
-        delivery: "Delivery",
-        pickup: "Pickup",
-        namePlace: "Full Name",
-        phonePlace: "Phone Number",
-        addressPlace: "Detailed Address (Delivery only)",
-        confirmBtn: "Confirm & Send via WhatsApp",
-        toastMsg: "Added to cart successfully",
-        currency: "EGP"
+        addCart: "Add to Cart", emptyCart: "Cart is empty", total: "Total:",
+        delivery: "Delivery", pickup: "Pickup", namePlace: "Full Name",
+        phonePlace: "Phone Number", addressPlace: "Detailed Address (Delivery only)",
+        confirmBtn: "Confirm & Send via WhatsApp", toastMsg: "Added to cart successfully",
+        currency: "EGP", addressTitle: "📍 Restaurant Address:", addressText: "Om Hashem - Badr City, Next to the tank", 
+        mapBtn: "🗺️ View on Map"
     }
 };
 
-// المنيو (بنفس الأسعار والأصناف)
 const menuData = [
     { id: 1, category: "المحاشي", name: "ربع كيلو محاشي مشكل / ورق عنب", price: 40, img: foodImg },
     { id: 2, category: "المحاشي", name: "نصف كيلو محاشي مشكل / ورق عنب", price: 80, img: foodImg },
@@ -133,9 +118,7 @@ const menuData = [
 let cart = JSON.parse(localStorage.getItem('omHashemCart')) || [];
 
 if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js');
-    });
+    window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js'); });
 }
 
 function skipAd() {
@@ -150,7 +133,6 @@ function skipAd() {
     }, 2000);
 }
 
-// 1. تغيير اللغة
 function toggleLanguage() {
     currentLang = currentLang === 'ar' ? 'en' : 'ar';
     localStorage.setItem('omHashemLang', currentLang);
@@ -166,7 +148,6 @@ function applyLanguage() {
     const langSwitch = document.getElementById('lang-switch-text');
     if(langSwitch) langSwitch.innerText = currentLang === 'ar' ? 'عربي' : 'English';
     
-    // تحديث نصوص الواجهة
     if(document.getElementById('lbl-delivery')) document.getElementById('lbl-delivery').innerText = t.delivery;
     if(document.getElementById('lbl-pickup')) document.getElementById('lbl-pickup').innerText = t.pickup;
     if(document.getElementById('cust-name')) document.getElementById('cust-name').placeholder = t.namePlace;
@@ -174,16 +155,16 @@ function applyLanguage() {
     if(document.getElementById('cust-address')) document.getElementById('cust-address').placeholder = t.addressPlace;
     if(document.getElementById('confirm-btn-text')) document.getElementById('confirm-btn-text').innerText = t.confirmBtn;
     if(document.getElementById('toast')) document.getElementById('toast').innerText = t.toastMsg;
+    
+    if(document.getElementById('address-title')) document.getElementById('address-title').innerText = t.addressTitle;
+    if(document.getElementById('address-text')) document.getElementById('address-text').innerText = t.addressText;
+    if(document.getElementById('map-btn-text')) document.getElementById('map-btn-text').innerText = t.mapBtn;
 }
 
-// 2. زرار الدارك مود (Rocker Switch CSS Logic in index.html)
 function toggleRockerTheme() {
     const isDark = document.getElementById('rocker-theme').checked;
-    if(isDark) {
-        document.documentElement.classList.add('dark');
-    } else {
-        document.documentElement.classList.remove('dark');
-    }
+    if(isDark) document.documentElement.classList.add('dark');
+    else document.documentElement.classList.remove('dark');
 }
 
 function renderMenu() {
@@ -211,10 +192,7 @@ function addToCart(id) {
     const existing = cart.find(i => i.id === id);
     if (existing) existing.quantity++;
     else cart.push({ ...item, quantity: 1 });
-    
-    saveCart();
-    updateCartBadge();
-    showToast();
+    saveCart(); updateCartBadge(); showToast();
 }
 
 function saveCart() { localStorage.setItem('omHashemCart', JSON.stringify(cart)); }
@@ -273,9 +251,7 @@ function updateQty(id, change) {
     if (item) {
         item.quantity += change;
         if (item.quantity <= 0) cart = cart.filter(i => i.id !== id);
-        saveCart();
-        updateCartBadge();
-        renderCartItems();
+        saveCart(); updateCartBadge(); renderCartItems();
     }
 }
 
@@ -285,20 +261,18 @@ function toggleOrderType() {
 }
 
 function sendOrderToWhatsApp() {
-    if (cart.length === 0) return alert('برجاء إضافة منتجات للسلة أولاً / Add items to cart first');
+    if (cart.length === 0) return alert('برجاء إضافة منتجات للسلة أولاً');
     
     const name = document.getElementById('cust-name').value.trim();
     const phone = document.getElementById('cust-phone').value.trim();
     const type = document.querySelector('input[name="orderType"]:checked').value;
     const address = document.getElementById('cust-address').value.trim();
 
-    if (!name || !phone) return alert('برجاء إدخال الاسم ورقم الهاتف / Please enter name and phone');
-    if (type === 'delivery' && !address) return alert('برجاء إدخال العنوان بالتفصيل / Please enter address');
+    if (!name || !phone) return alert('برجاء إدخال الاسم ورقم الهاتف');
+    if (type === 'delivery' && !address) return alert('برجاء إدخال العنوان بالتفصيل');
 
     let orderDetails = `*طلب جديد من تطبيق أم هاشم* 🍔\n\n`;
-    orderDetails += `*العميل:* ${name}\n`;
-    orderDetails += `*الهاتف:* ${phone}\n`;
-    orderDetails += `*نوع الطلب:* ${type === 'delivery' ? 'دليفري' : 'استلام من المطعم'}\n`;
+    orderDetails += `*العميل:* ${name}\n*الهاتف:* ${phone}\n*نوع الطلب:* ${type === 'delivery' ? 'دليفري' : 'استلام من المطعم'}\n`;
     if (type === 'delivery') orderDetails += `*العنوان:* ${address}\n\n`;
     
     orderDetails += `*--- تفاصيل الطلب ---*\n`;
@@ -313,33 +287,18 @@ function sendOrderToWhatsApp() {
     const whatsappNumber = "201060808085"; 
     const encodedText = encodeURIComponent(orderDetails);
     
-    // إظهار أنيميشن الساعة الرملية Sand Turn
     showSandLoader();
 
-    // فتح واتساب في شاشة تانية
     setTimeout(() => {
         window.open(`https://wa.me/${whatsappNumber}?text=${encodedText}`, '_blank');
-        // مسح السلة بعد الطلب
-        cart = [];
-        saveCart();
-        updateCartBadge();
-        closeCart();
+        cart = []; saveCart(); updateCartBadge(); closeCart();
     }, 1500);
 }
 
-// 3. أنيميشن الساعة الرملية Sand Turn
-function showSandLoader() {
-    document.getElementById('sand-loader-overlay').classList.remove('hidden-screen');
-}
-function hideSandLoader() {
-    document.getElementById('sand-loader-overlay').classList.add('hidden-screen');
-}
+function showSandLoader() { document.getElementById('sand-loader-overlay').classList.remove('hidden-screen'); }
+function hideSandLoader() { document.getElementById('sand-loader-overlay').classList.add('hidden-screen'); }
+function toggleSettings() { document.getElementById('settings-modal').classList.toggle('hidden-screen'); }
 
-function toggleSettings() {
-    document.getElementById('settings-modal').classList.toggle('hidden-screen');
-}
-
-// 4. برمجة التحميل (PWA) مع زرار Download Ring
 let deferredPrompt;
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
@@ -356,7 +315,7 @@ async function installPWA() {
         }
         deferredPrompt = null;
     } else {
-        alert('لتثبيت التطبيق: افتح خيارات المتصفح واضغط "إضافة للشاشة الرئيسية".');
+        alert('للتثبيت: افتح القائمة (ثلاث نقط) واضغط "Install App" أو "إضافة للشاشة الرئيسية".');
     }
-    }
+     }
      
