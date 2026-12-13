@@ -132,5 +132,46 @@
             </div>
 
             <!-- شريط البحث -->
-            <div class="mb-6 relative flex items-center">
-                                                     
+            <div class="mb-4">
+                <input type="text" id="search-input" onkeyup="handleSearch(this.value)" placeholder="ابحث عن صنف الأكل هنا..." class="w-full p-4 rounded-xl bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 shadow-sm focus:border-primary dark:focus:border-gold outline-none font-bold text-lg transition-colors">
+            </div>
+
+            <!-- شريط الأقسام (السلايدر) -->
+            <div id="category-filters" class="flex gap-3 overflow-x-auto hide-scrollbar pb-4 mb-4 items-center">
+                <!-- هيتم إضافة أزرار الأقسام هنا أوتوماتيك من الجافاسكريبت -->
+            </div>
+
+            <!-- حاوية المنيو -->
+            <div id="menu-container"></div>
+            
+        </main>
+
+        <footer class="bg-black text-center py-6 border-t border-gray-800 mt-auto z-10">
+            <p class="text-gold font-bold text-lg mb-2">تم صنع المشروع بواسطه محمد علي</p>
+            <p class="text-gray-400 font-bold text-xl" dir="ltr">01096348075</p>
+        </footer>
+    </div>
+
+    <div id="cart-modal" class="hidden-screen fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-gray-900 w-full max-w-lg rounded-xl p-6 relative border border-gray-700 my-8">
+            <button onclick="closeCart()" class="absolute top-4 left-4 text-3xl text-gray-500">&times;</button>
+            <h2 class="text-2xl font-bold mb-4 border-b border-gray-700 pb-2 text-gold">🛒</h2>
+            
+            <div id="cart-items" class="max-h-60 overflow-y-auto mb-4 space-y-3 pr-2"></div>
+            
+            <div class="border-t border-gray-700 pt-4 mb-6">
+                <div class="flex justify-between font-bold text-xl text-primary dark:text-gold">
+                    <span id="lbl-total">الإجمالي:</span> <span id="cart-total">0 ج.م</span>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="flex gap-4 bg-gray-100 dark:bg-gray-800 p-2 rounded">
+                    <label class="flex items-center gap-2 cursor-pointer font-bold"><input type="radio" name="orderType" value="delivery" checked onchange="toggleOrderType()" class="w-4 h-4"> <span id="lbl-delivery">دليفري</span></label>
+                    <label class="flex items-center gap-2 cursor-pointer font-bold"><input type="radio" name="orderType" value="pickup" onchange="toggleOrderType()" class="w-4 h-4"> <span id="lbl-pickup">استلام من المطعم</span></label>
+                </div>
+
+                <input type="text" id="cust-name" placeholder="الاسم بالكامل" class="w-full p-3 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 outline-none focus:border-gold font-bold">
+                <input type="tel" id="cust-phone" placeholder="رقم الهاتف" class="w-full p-3 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 outline-none focus:border-gold font-bold">
+                <textarea id="cust-address" placeholder="العنوان بالتفصيل" class="w-full p-3 rounded bg-gray
+                    
