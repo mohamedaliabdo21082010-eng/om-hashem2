@@ -331,8 +331,8 @@ function toggleOrderType() {
 
 function sendOrderToWhatsApp() {
     if (cart.length === 0) return alert('برجاء إضافة منتجات للسلة أولاً');
-
-const name = document.getElementById('cust-name').value.trim();
+    
+    const name = document.getElementById('cust-name').value.trim();
     const phone = document.getElementById('cust-phone').value.trim();
     const type = document.querySelector('input[name="orderType"]:checked').value;
     const address = document.getElementById('cust-address').value.trim();
@@ -358,3 +358,22 @@ const name = document.getElementById('cust-name').value.trim();
 function hideSandLoader() {
     document.getElementById('sand-loader-overlay').classList.add('hidden-screen');
 }
+
+function toggleSettings() {
+    document.getElementById('settings-modal').classList.toggle('hidden-screen');
+}
+
+let installPrompt = null;
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    installPrompt = e;
+    document.getElementById('dl-ring-container').style.display = 'flex';
+});
+
+async function installPWA() {
+    if (!installPrompt) return;
+    installPrompt.prompt();
+    await installPrompt.userChoice;
+    installPrompt = null;
+    document.getElementById('dl-ring-container').style.display = 'none';
+                            }
