@@ -119,11 +119,13 @@ const menuData = [
 
 let cart = JSON.parse(localStorage.getItem('omHashemCart')) || [];
 
-if ('serviceWorker' in navigator) {
-    window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js'); });
-}
+// تم إيقاف تخزين الـ Service Worker مؤقتاً عشان التحديثات تظهر فوراً
+// if ('serviceWorker' in navigator) {
+//     window.addEventListener('load', () => { navigator.serviceWorker.register('./sw.js'); });
+// }
 
 function skipAd() {
+    console.log("Skip Ad Clicked!");
     document.getElementById('ad-screen').classList.add('hidden-screen');
     document.getElementById('splash-screen').classList.remove('hidden-screen');
     setTimeout(() => {
@@ -330,6 +332,4 @@ function sendOrderToWhatsApp() {
     const name = document.getElementById('cust-name').value.trim();
     const phone = document.getElementById('cust-phone').value.trim();
     const type = document.querySelector('input[name="orderType"]:checked').value;
-    const address = document.getElementById('cust-address').value.trim();
-
-    if (!name || !phone) return alert('برجاء إدخال الاسم ورقم الها
+    const address = docum
