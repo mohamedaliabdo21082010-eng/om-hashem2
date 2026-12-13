@@ -1,0 +1,327 @@
+// الصورة الموحدة لجميع الأصناف بناءً على طلبك
+const foodImg = "https://ai-seek-user-image.s3.us-east-1.amazonaws.com/202612/12/a71c9621d634432095d669cfd0138653ogd0.jpg";
+
+// المنيو الكامل لمطعم أم هاشم
+const menuData = [
+    // أولاً: المحاشي
+    { id: 1, category: "المحاشي", name: "ربع كيلو محاشي مشكل / ورق عنب", price: 40, img: foodImg },
+    { id: 2, category: "المحاشي", name: "نصف كيلو محاشي مشكل / ورق عنب", price: 80, img: foodImg },
+    { id: 3, category: "المحاشي", name: "كيلو محاشي مشكل / ورق عنب", price: 160, img: foodImg },
+
+    // ثانياً: الحواوشي
+    { id: 4, category: "الحواوشي", name: "رغيف حواوشي عادي", price: 25, img: foodImg },
+    { id: 5, category: "الحواوشي", name: "رغيف حواوشي وسط", price: 30, img: foodImg },
+    { id: 6, category: "الحواوشي", name: "رغيف حواوشي خصوصي كندوز", price: 50, img: foodImg },
+    { id: 7, category: "الحواوشي", name: "رغيف حواوشي ضاني", price: 60, img: foodImg },
+
+    // ثالثاً: الساندوتشات
+    { id: 8, category: "الساندوتشات", name: "ساندوتش لحمة", price: 75, img: foodImg },
+    { id: 9, category: "الساندوتشات", name: "ساندوتش طرب", price: 65, img: foodImg },
+    { id: 10, category: "الساندوتشات", name: "ساندوتش كفتة كندوز", price: 35, img: foodImg },
+    { id: 11, category: "الساندوتشات", name: "ساندوتش كفتة ضاني", price: 40, img: foodImg },
+
+    // رابعاً: طواجن اللحوم
+    { id: 12, category: "طواجن اللحوم", name: "طاجن صغير (كندوز)", price: 60, img: foodImg },
+    { id: 13, category: "طواجن اللحوم", name: "طاجن صغير (ضاني)", price: 70, img: foodImg },
+    { id: 14, category: "طواجن اللحوم", name: "طاجن وسط (كندوز)", price: 110, img: foodImg },
+    { id: 15, category: "طواجن اللحوم", name: "طاجن وسط (ضاني)", price: 125, img: foodImg },
+    { id: 16, category: "طواجن اللحوم", name: "طاجن كبير (كندوز)", price: 165, img: foodImg },
+    { id: 17, category: "طواجن اللحوم", name: "طاجن كبير (ضاني)", price: 175, img: foodImg },
+    { id: 18, category: "طواجن اللحوم", name: "طاجن عكاوى / فواكه السعادة (كندوز)", price: 200, img: foodImg },
+    { id: 19, category: "طواجن اللحوم", name: "طاجن عكاوى / فواكه السعادة (ضاني)", price: 225, img: foodImg },
+    { id: 20, category: "طواجن اللحوم", name: "طاجن لحمة برأس والقلب السمين (كندوز)", price: 400, img: foodImg },
+    { id: 21, category: "طواجن اللحوم", name: "طاجن لحمة برأس والقلب السمين (ضاني)", price: 450, img: foodImg },
+
+    // خامساً: الطرب
+    { id: 22, category: "الطرب", name: "ربع كيلو طرب (كندوز)", price: 110, img: foodImg },
+    { id: 23, category: "الطرب", name: "نصف كيلو طرب (كندوز)", price: 200, img: foodImg },
+    { id: 24, category: "الطرب", name: "نصف كيلو طرب (ضاني)", price: 400, img: foodImg },
+    { id: 25, category: "الطرب", name: "كيلو طرب (كندوز)", price: 300, img: foodImg },
+    { id: 26, category: "الطرب", name: "كيلو طرب (ضاني)", price: 800, img: foodImg },
+    { id: 27, category: "الطرب", name: "طاجن طرب", price: 600, img: foodImg },
+
+    // سادساً: مشاوى اللحوم البلدي
+    { id: 28, category: "مشاوى اللحوم البلدي", name: "ثمن كيلو لحمة بلدي أو كباب (كندوز)", price: 110, img: foodImg },
+    { id: 29, category: "مشاوى اللحوم البلدي", name: "ربع كيلو ريش أو كباب (كندوز)", price: 200, img: foodImg },
+    { id: 30, category: "مشاوى اللحوم البلدي", name: "ربع كيلو ريش أو كباب (ضاني)", price: 400, img: foodImg },
+    { id: 31, category: "مشاوى اللحوم البلدي", name: "نصف كيلو ريش أو كباب (كندوز)", price: 400, img: foodImg },
+    { id: 32, category: "مشاوى اللحوم البلدي", name: "نصف كيلو ريش أو كباب (ضاني)", price: 800, img: foodImg },
+
+    // سابعاً: الكفتة
+    { id: 33, category: "الكفتة", name: "ثمن كيلو كفتة بلدي + سلطات (كندوز)", price: 60, img: foodImg },
+    { id: 34, category: "الكفتة", name: "ربع كيلو كفتة بلدي (كندوز)", price: 110, img: foodImg },
+    { id: 35, category: "الكفتة", name: "ربع كيلو كفتة بلدي (ضاني)", price: 125, img: foodImg },
+    { id: 36, category: "الكفتة", name: "ثلث كيلو كفتة بلدي (كندوز)", price: 165, img: foodImg },
+    { id: 37, category: "الكفتة", name: "ثلث كيلو كفتة بلدي (ضاني)", price: 175, img: foodImg },
+    { id: 38, category: "الكفتة", name: "نصف كيلو كفتة بلدي (كندوز)", price: 200, img: foodImg },
+    { id: 39, category: "الكفتة", name: "نصف كيلو كفتة بلدي (ضاني)", price: 225, img: foodImg },
+    { id: 40, category: "الكفتة", name: "كيلو كفتة بلدي (كندوز)", price: 400, img: foodImg },
+    { id: 41, category: "الكفتة", name: "كيلو كفتة بلدي (ضاني)", price: 450, img: foodImg },
+
+    // ثامناً: المشكلات (لحم وكفتة)
+    { id: 42, category: "المشكلات", name: "ربع كيلو لحمة + ثمن كيلو كفتة (كندوز)", price: 250, img: foodImg },
+    { id: 43, category: "المشكلات", name: "نصف كيلو لحمة + ربع كيلو كفتة مشكل (كندوز)", price: 330, img: foodImg },
+    { id: 44, category: "المشكلات", name: "كيلو مشكل (كندوز)", price: 660, img: foodImg },
+
+    // تاسعاً: صينية الأصدقاء
+    { id: 45, category: "صينية الأصدقاء", name: "صينية الأصدقاء (ربع لحمة + ربع كفتة + نصف فرخة)", price: 500, img: foodImg },
+
+    // عاشراً: المكسات
+    { id: 46, category: "المكسات", name: "ربع مشوي + ثمن كفتة كندوز (ورك)", price: 140, img: foodImg },
+    { id: 47, category: "المكسات", name: "ربع مشوي + ثمن كفتة كندوز (صدر)", price: 150, img: foodImg },
+    { id: 48, category: "المكسات", name: "ربع مشوي + نصف كفتة ضاني (ورك)", price: 150, img: foodImg },
+    { id: 49, category: "المكسات", name: "ربع مشوي + نصف كفتة ضاني (صدر)", price: 160, img: foodImg },
+    { id: 50, category: "المكسات", name: "ربع مشوي + ثمن كفتة ضاني (ورك)", price: 150, img: foodImg },
+    { id: 51, category: "المكسات", name: "ربع مشوي + ثمن كفتة ضاني (صدر)", price: 160, img: foodImg },
+    { id: 52, category: "المكسات", name: "ربع مشوي + ربع كفتة كندوز (ورك)", price: 160, img: foodImg },
+    { id: 53, category: "المكسات", name: "ربع مشوي + ربع كفتة كندوز (صدر)", price: 170, img: foodImg },
+    { id: 54, category: "المكسات", name: "ربع مشوي + ربع كفتة ضاني (ورك)", price: 190, img: foodImg },
+    { id: 55, category: "المكسات", name: "ربع مشوي + ربع كفتة ضاني (صدر)", price: 200, img: foodImg },
+    { id: 56, category: "المكسات", name: "ربع مشوي + ربع كفتة طرب (ورك)", price: 200, img: foodImg },
+    { id: 57, category: "المكسات", name: "ربع مشوي + ربع كفتة طرب (صدر)", price: 210, img: foodImg },
+    { id: 58, category: "المكسات", name: "نصف مشوي + ربع كفتة كندوز (ورك)", price: 225, img: foodImg },
+    { id: 59, category: "المكسات", name: "نصف مشوي + ربع كفتة ضاني (ورك)", price: 235, img: foodImg },
+    { id: 60, category: "المكسات", name: "نصف مشوي + ثمن كفتة ضاني (ورك)", price: 135, img: foodImg },
+    { id: 61, category: "المكسات", name: "نصف فرخة + ثمن كفتة ضاني (ورك)", price: 150, img: foodImg },
+    { id: 62, category: "المكسات", name: "1 قطعة بروست + ثمن كفتة كندوز (ورك)", price: 180, img: foodImg },
+
+    // حادي عشر: عروض صواني أم هاشم
+    { id: 63, category: "عروض صواني أم هاشم", name: "رغيف لحمة بلدي + ربع كيلو طرب + نصف فرخة", price: 850, img: foodImg },
+    { id: 64, category: "عروض صواني أم هاشم", name: "نصف كيلو لحمة بلدي + نصف كيلو طرب + نصف فرخة", price: 1650, img: foodImg },
+    { id: 65, category: "عروض صواني أم هاشم", name: "كيلو لحمة بلدي + كيلو كفتة بلدي + فرخة + كيلو وربع محشي", price: 2450, img: foodImg },
+    { id: 66, category: "عروض صواني أم هاشم", name: "كيلو وربع لحمة بلدي + فرخة + ورقة لحم + كيلو محشي", price: 3250, img: foodImg },
+
+    // ثاني عشر: الفراخ
+    { id: 67, category: "الفراخ", name: "ربع صدر (إن وجد)", price: 90, img: foodImg },
+    { id: 68, category: "الفراخ", name: "ربع ورك", price: 100, img: foodImg },
+    { id: 69, category: "الفراخ", name: "نصف فرخة", price: 175, img: foodImg },
+    { id: 70, category: "الفراخ", name: "فرخة مشوية كاملة", price: 350, img: foodImg },
+    { id: 71, category: "الفراخ", name: "فرخة كاملة (بدون إضافات)", price: 300, img: foodImg },
+    { id: 72, category: "الفراخ", name: "فرخة كاملة + ربع كيلو كفتة", price: 280, img: foodImg },
+
+    // ثالث عشر: وجبات البروست
+    { id: 73, category: "وجبات البروست", name: "وجبة 1 قطعة", price: 100, img: foodImg },
+    { id: 74, category: "وجبات البروست", name: "وجبة 2 قطعة", price: 130, img: foodImg },
+    { id: 75, category: "وجبات البروست", name: "وجبة 3 قطع", price: 190, img: foodImg },
+    { id: 76, category: "وجبات البروست", name: "وجبة 4 قطع", price: 255, img: foodImg },
+    { id: 77, category: "وجبات البروست", name: "وجبة 6 قطع", price: 390, img: foodImg },
+    { id: 78, category: "وجبات البروست", name: "وجبة عائلي 8 قطع", price: 500, img: foodImg },
+    { id: 79, category: "وجبات البروست", name: "وجبة عائلي 12 قطعة", price: 750, img: foodImg },
+    { id: 80, category: "وجبات البروست", name: "وجبة عائلي 16 قطعة", price: 1000, img: foodImg },
+
+    // رابع عشر: السلطات والإضافات
+    { id: 81, category: "السلطات والإضافات", name: "كول سلو (صغير)", price: 10, img: foodImg },
+    { id: 82, category: "السلطات والإضافات", name: "كول سلو (وسط)", price: 15, img: foodImg },
+    { id: 83, category: "السلطات والإضافات", name: "كول سلو (كبير)", price: 20, img: foodImg },
+    { id: 84, category: "السلطات والإضافات", name: "سلطة تركي (صغير)", price: 10, img: foodImg },
+    { id: 85, category: "السلطات والإضافات", name: "سلطة تركي (وسط)", price: 15, img: foodImg },
+    { id: 86, category: "السلطات والإضافات", name: "سلطة تركي (كبير)", price: 20, img: foodImg },
+    { id: 87, category: "السلطات والإضافات", name: "ثومية (صغير)", price: 10, img: foodImg },
+    { id: 88, category: "السلطات والإضافات", name: "ثومية (وسط)", price: 15, img: foodImg },
+    { id: 89, category: "السلطات والإضافات", name: "ثومية (كبير)", price: 20, img: foodImg },
+    { id: 90, category: "السلطات والإضافات", name: "بطاطس (صغير)", price: 20, img: foodImg },
+    { id: 91, category: "السلطات والإضافات", name: "بطاطس (وسط)", price: 40, img: foodImg },
+    { id: 92, category: "السلطات والإضافات", name: "بطاطس (كبير)", price: 60, img: foodImg }
+];
+
+let cart = JSON.parse(localStorage.getItem('omHashemCart')) || [];
+
+// 1. تسجيل الـ Service Worker (للأوفلاين)
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+            .then(reg => console.log('SW Registered', reg))
+            .catch(err => console.log('SW Error', err));
+    });
+}
+
+// 2. التحكم في الشاشات الافتتاحية
+function skipAd() {
+    document.getElementById('ad-screen').classList.add('hidden-screen');
+    document.getElementById('splash-screen').classList.remove('hidden-screen');
+    setTimeout(() => {
+        document.getElementById('splash-screen').classList.add('hidden-screen');
+        document.getElementById('main-app').classList.remove('hidden-screen');
+        renderMenu();
+        updateCartBadge();
+    }, 2000);
+}
+
+// 3. رسم المنيو في الواجهة
+function renderMenu() {
+    const container = document.getElementById('menu-container');
+    container.innerHTML = menuData.map(item => `
+        <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 flex flex-col">
+            <img src="${item.img}" class="w-full h-48 object-cover" loading="lazy">
+            <div class="p-4 flex-grow flex flex-col justify-between">
+                <div>
+                    <span class="text-xs text-primary dark:text-gold font-bold px-2 py-1 bg-gray-100 dark:bg-gray-900 rounded">${item.category}</span>
+                    <h3 class="text-lg font-bold mt-2">${item.name}</h3>
+                </div>
+                <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                    <span class="text-xl font-black text-gray-900 dark:text-white">${item.price} ج.م</span>
+                    <button onclick="addToCart(${item.id})" class="bg-primary hover:bg-red-800 text-white px-6 py-2 rounded-lg font-bold transition">أضف للسلة</button>
+                </div>
+            </div>
+        </div>
+    `).join('');
+}
+
+// 4. منطق السلة (إضافة، وحفظ، وتحديث)
+function addToCart(id) {
+    const item = menuData.find(i => i.id === id);
+    const existing = cart.find(i => i.id === id);
+    if (existing) {
+        existing.quantity++;
+    } else {
+        cart.push({ ...item, quantity: 1 });
+    }
+    
+    saveCart();
+    updateCartBadge();
+    showToast();
+}
+
+function saveCart() {
+    localStorage.setItem('omHashemCart', JSON.stringify(cart));
+}
+
+function updateCartBadge() {
+    const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+    document.getElementById('cart-badge').innerText = count;
+}
+
+function showToast() {
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2000);
+}
+
+function openCart() {
+    renderCartItems();
+    document.getElementById('cart-modal').classList.remove('hidden-screen');
+    document.getElementById('toast').classList.remove('show');
+}
+
+function closeCart() {
+    document.getElementById('cart-modal').classList.add('hidden-screen');
+}
+
+function renderCartItems() {
+    const container = document.getElementById('cart-items');
+    let total = 0;
+    
+    if (cart.length === 0) {
+        container.innerHTML = '<p class="text-center text-gray-500 py-4 font-bold">السلة فارغة حالياً</p>';
+        document.getElementById('cart-total').innerText = '0 ج.م';
+        return;
+    }
+
+    container.innerHTML = cart.map(item => {
+        total += item.price * item.quantity;
+        return `
+        <div class="flex justify-between items-center bg-gray-50 dark:bg-gray-800 p-3 rounded border border-gray-200 dark:border-gray-700">
+            <div class="flex-grow">
+                <h4 class="font-bold text-sm sm:text-base">${item.name}</h4>
+                <span class="text-sm text-gold">${item.price} ج.م</span>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3 bg-white dark:bg-gray-900 rounded p-1">
+                <button onclick="updateQty(${item.id}, -1)" class="w-8 h-8 flex items-center justify-center font-bold text-red-500 bg-gray-100 dark:bg-gray-800 rounded">-</button>
+                <span class="font-bold w-4 text-center">${item.quantity}</span>
+                <button onclick="updateQty(${item.id}, 1)" class="w-8 h-8 flex items-center justify-center font-bold text-green-500 bg-gray-100 dark:bg-gray-800 rounded">+</button>
+            </div>
+        </div>`;
+    }).join('');
+    
+    document.getElementById('cart-total').innerText = total + ' ج.م';
+}
+
+function updateQty(id, change) {
+    const item = cart.find(i => i.id === id);
+    if (item) {
+        item.quantity += change;
+        if (item.quantity <= 0) {
+            cart = cart.filter(i => i.id !== id);
+        }
+        saveCart();
+        updateCartBadge();
+        renderCartItems();
+    }
+}
+
+// 5. نموذج الطلب والتواصل مع واتساب
+function toggleOrderType() {
+    const isDelivery = document.querySelector('input[name="orderType"]:checked').value === 'delivery';
+    const addressField = document.getElementById('cust-address');
+    addressField.style.display = isDelivery ? 'block' : 'none';
+}
+
+function sendOrderToWhatsApp() {
+    if (cart.length === 0) return alert('برجاء إضافة منتجات للسلة أولاً');
+    
+    const name = document.getElementById('cust-name').value.trim();
+    const phone = document.getElementById('cust-phone').value.trim();
+    const type = document.querySelector('input[name="orderType"]:checked').value;
+    const address = document.getElementById('cust-address').value.trim();
+
+    if (!name || !phone) return alert('برجاء إدخال الاسم ورقم الهاتف');
+    if (type === 'delivery' && !address) return alert('برجاء إدخال العنوان بالتفصيل');
+
+    let orderDetails = `*طلب جديد من تطبيق أم هاشم* 🍔\n\n`;
+    orderDetails += `*العميل:* ${name}\n`;
+    orderDetails += `*الهاتف:* ${phone}\n`;
+    orderDetails += `*نوع الطلب:* ${type === 'delivery' ? 'دليفري' : 'استلام من المطعم'}\n`;
+    if (type === 'delivery') orderDetails += `*العنوان:* ${address}\n\n`;
+    
+    orderDetails += `*--- تفاصيل الطلب ---*\n`;
+    let total = 0;
+    cart.forEach(item => {
+        const itemTotal = item.price * item.quantity;
+        total += itemTotal;
+        orderDetails += `▪️ ${item.name} (الكمية: ${item.quantity}) = ${itemTotal} ج.م\n`;
+    });
+    
+    orderDetails += `\n*الإجمالي المطلوب:* ${total} ج.م\n`;
+
+    // رقم المطعم كما طلبت
+    const whatsappNumber = "201060808085"; 
+    const encodedText = encodeURIComponent(orderDetails);
+    window.open(`https://wa.me/${whatsappNumber}?text=${encodedText}`, '_blank');
+}
+
+// 6. الإعدادات، الدارك مود، وتحميل التطبيق (PWA)
+function toggleSettings() {
+    document.getElementById('settings-modal').classList.toggle('hidden-screen');
+}
+
+function toggleTheme() {
+    document.documentElement.classList.toggle('dark');
+    const themeText = document.getElementById('theme-text');
+    if (document.documentElement.classList.contains('dark')) {
+        themeText.innerText = 'دارك';
+    } else {
+        themeText.innerText = 'فاتح';
+    }
+}
+
+let deferredPrompt;
+const installBtn = document.getElementById('install-btn');
+
+window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    if (installBtn) installBtn.classList.remove('hidden-screen');
+});
+
+async function installPWA() {
+    if (deferredPrompt) {
+        deferredPrompt.prompt();
+        const { outcome } = await deferredPrompt.userChoice;
+        if (outcome === 'accepted') {
+            installBtn.classList.add('hidden-screen');
+        }
+        deferredPrompt = null;
+    } else {
+        alert('لتثبيت التطبيق: افتح خيارات المتصفح واضغط "إضافة للشاشة الرئيسية".');
+    }
+}
