@@ -1,9 +1,12 @@
-const CACHE_NAME = 'om-hashem-v1';
+const CACHE_NAME = 'om-hashem-v2';
 const ASSETS = [
   './',
   './index.html',
   './app.js',
   './manifest.json',
+  './ad-banner.png.png',
+  './food.jpg.png',
+  './photo om hashem.jpg.png',
   'https://cdn.tailwindcss.com',
   'https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap'
 ];
