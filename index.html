@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>مطعم أم هاشم - الخبرة تكفي</title>
+    
+    <!-- ربط ملف الـ Manifest لتحميل التطبيق -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#8b0000">
+
+    <!-- استدعاء Tailwind CSS وخطوط Google -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: { primary: '#8b0000', gold: '#d4af37', darkBg: '#111' },
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] }
+                }
+            }
+        }
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+        .hidden-screen { display: none !important; }
+        .fullscreen-overlay { position: fixed; inset: 0; z-index: 9999; background: #111; display: flex; align-items: center; justify-content: center; flex-direction: column; }
+        .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); opacity: 0; transition: all 0.3s ease; z-index: 1000; cursor: pointer; }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-darkBg text-gray-900 dark:text-white transition-colors duration-300">
+
+    <!-- 1. شاشة الإعلان -->
+    <div id="ad-screen" class="fullscreen-overlay bg-black">
+        <a href="https://bio.site/mohamedali1" target="_blank" class="w-full h-full relative block">
+            <!-- صورة الإعلان (تأكد من وجود صورة باسم ad-banner.png في نفس المجلد) -->
+            <img src="./ad-banner.png" onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800'" alt="إعلان" class="w-full h-full object-cover opacity-80">
+            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                <h1 class="text-3xl md:text-4xl text-white font-bold bg-black/60 p-4 rounded text-center">اضغط هنا لزيارة موقع محمد علي</h1>
+            </div>
+        </a>
+        <button onclick="skipAd()" class="absolute top-5 right-5 bg-white/20 backdrop-blur text-white px-4 py-2 rounded-full z-50 font-bold border border-white/30">تخطي الإعلان</button>
+    </div>
+
+    <!-- 2. شاشة الافتتاحية (Splash) -->
+    <div id="splash-screen" class="fullscreen-overlay hidden-screen">
+        <!-- لوجو المطعم (تأكد من وجود صورة باسم photo om hashem.jpg في نفس المجلد) -->
+        <img src="./photo om hashem.jpg" onerror="this.src='https://ai-seek-user-image.s3.us-east-1.amazonaws.com/202612/12/5783acbe10d5430b9c4a223244a90bd7ifl0.jpg'" alt="لوجو أم هاشم" class="w-48 h-48 rounded-full border-4 border-gold shadow-[0_0_30px_rgba(212,175,55,0.5)] mb-4 object-cover">
+        <h2 class="text-4xl font-black text-gold">أم هاشم</h2>
+        <p class="text-gray-400 mt-2 text-lg">الخبرة تكفي</p>
+    </div>
+
+    <!-- 3. التطبيق الرئيسي -->
+    <div id="main-app" class="hidden-screen flex flex-col min-h-screen">
+        
+        <!-- الهيدر -->
+        <header class="sticky top-0 bg-white/95 dark:bg-black/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 z-40 p-4 flex justify-between items-center shadow-sm">
+            <div class="flex items-center gap-3">
+                <h1 class="text-2xl font-black text-primary dark:text-gold">أم هاشم</h1>
+            </div>
+            <div class="flex gap-4">
+                <button onclick="toggleSettings()" class="text-2xl">⚙️</button>
+                <button onclick="openCart()" class="relative text-2xl">
+                    🛒 <span id="cart-badge" class="absolute -top-2 -right-2 bg-primary text-white text-[11px] w-5 h-5 flex items-center justify-center rounded-full font-bold">0</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- نافذة الإعدادات -->
+        <div id="settings-modal" class="hidden-screen fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
+            <div class="bg-white dark:bg-gray-900 w-full max-w-sm rounded-xl p-6 relative border border-gray-700">
+                <button onclick="toggleSettings()" class="absolute top-4 left-4 text-3xl text-gray-500">&times;</button>
+                <h2 class="text-2xl font-bold mb-6 text-gold">الإعدادات</h2>
+                <div class="space-y-4">
+                    <button onclick="toggleTheme()" class="w-full flex justify-between items-center bg-gray-100 dark:bg-gray-800 p-3 rounded-lg font-bold">
+                        <span>المظهر:</span>
+                        <span id="theme-text">دارك</span>
+                    </button>
+                    <button class="w-full flex justify-between items-center bg-gray-100 dark:bg-gray-800 p-3 rounded-lg font-bold">
+                        <span>اللغة:</span>
+                        <span>العربية</span>
+                    </button>
+                    <button id="install-btn" onclick="installPWA()" class="hidden-screen w-full bg-primary text-white p-3 rounded-lg font-bold mt-4 shadow-lg border border-red-700">
+                        📱 تحميل البرنامج على الهاتف
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- المنيو -->
+        <main class="flex-grow container mx-auto p-4 pb-24">
+            <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- سيتم حقن الأصناف هنا عبر app.js -->
+            </div>
+        </main>
+
+        <!-- الفوتر وحقوق الملكية -->
+        <footer class="bg-black text-center py-6 border-t border-gray-800 mt-auto">
+            <p class="text-gold font-bold text-lg mb-2">تم صنع المشروع بواسطه محمد علي</p>
+            <p class="text-gray-400 font-bold text-xl" dir="ltr">01096348075</p>
+        </footer>
+    </div>
+
+    <!-- نافذة السلة والدفع -->
+    <div id="cart-modal" class="hidden-screen fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white dark:bg-gray-900 w-full max-w-lg rounded-xl p-6 relative border border-gray-700 my-8">
+            <button onclick="closeCart()" class="absolute top-4 left-4 text-3xl text-gray-500">&times;</button>
+            <h2 class="text-2xl font-bold mb-4 border-b border-gray-700 pb-2 text-gold">سلة الطلبات</h2>
+            
+            <div id="cart-items" class="max-h-60 overflow-y-auto mb-4 space-y-3 pr-2"></div>
+            
+            <div class="border-t border-gray-700 pt-4 mb-6">
+                <div class="flex justify-between font-bold text-xl text-primary dark:text-gold">
+                    <span>الإجمالي:</span> <span id="cart-total">0 ج.م</span>
+                </div>
+            </div>
+
+            <!-- نموذج بيانات العميل -->
+            <div class="space-y-4">
+                <h3 class="font-bold text-lg">طريقة الاستلام:</h3>
+                <div class="flex gap-4 bg-gray-100 dark:bg-gray-800 p-2 rounded">
+                    <label class="flex items-center gap-2 cursor-pointer font-bold"><input type="radio" name="orderType" value="delivery" checked onchange="toggleOrderType()" class="w-4 h-4"> دليفري</label>
+                    <label class="flex items-center gap-2 cursor-pointer font-bold"><input type="radio" name="orderType" value="pickup" onchange="toggleOrderType()" class="w-4 h-4"> استلام من المطعم</label>
+                </div>
+
+                <input type="text" id="cust-name" placeholder="الاسم بالكامل" class="w-full p-3 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 outline-none focus:border-gold font-bold">
+                <input type="tel" id="cust-phone" placeholder="رقم الهاتف" class="w-full p-3 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 outline-none focus:border-gold font-bold">
+                <textarea id="cust-address" placeholder="العنوان بالتفصيل (للدليفري فقط)" class="w-full p-3 rounded bg-gray-100 dark:bg-gray-800 border border-gray-300 dark:border-gray-700 outline-none focus:border-gold h-24 font-bold"></textarea>
+
+                <button onclick="sendOrderToWhatsApp()" class="w-full bg-green-600 hover:bg-green-700 text-white py-4 rounded-lg font-bold text-xl transition shadow-lg mt-2">تأكيد وإرسال الطلب عبر واتساب</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- رسالة الإضافة (Toast) -->
+    <div id="toast" class="toast bg-green-600 text-white px-6 py-3 rounded-full font-bold shadow-lg" onclick="openCart()">
+        تمت الإضافة إلى السلة بنجاح
+    </div>
+
+    <!-- ربط ملف الجافاسكربت -->
+    <script src="./app.js"></script>
+</body>
+          </html>
+          
