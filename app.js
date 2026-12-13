@@ -1,26 +1,52 @@
-// الصورة الموحدة لجميع الأصناف بناءً على طلبك
-const foodImg = "https://ai-seek-user-image.s3.us-east-1.amazonaws.com/202612/12/a71c9621d634432095d669cfd0138653ogd0.jpg";
+// اسم صورة الأكل زي ما هي عندك على جيت هاب بالظبط
+const foodImg = "./food.jpg.png";
 
-// المنيو الكامل لمطعم أم هاشم
+// إعدادات اللغة الافتراضية
+let currentLang = localStorage.getItem('omHashemLang') || 'ar';
+
+// قاموس الترجمة للواجهة
+const translations = {
+    ar: {
+        addCart: "أضف للسلة",
+        emptyCart: "السلة فارغة حالياً",
+        total: "الإجمالي:",
+        delivery: "دليفري",
+        pickup: "استلام من المطعم",
+        namePlace: "الاسم بالكامل",
+        phonePlace: "رقم الهاتف",
+        addressPlace: "العنوان بالتفصيل (للدليفري فقط)",
+        confirmBtn: "تأكيد وإرسال الطلب عبر واتساب",
+        toastMsg: "تمت الإضافة إلى السلة بنجاح",
+        currency: "ج.م"
+    },
+    en: {
+        addCart: "Add to Cart",
+        emptyCart: "Cart is empty",
+        total: "Total:",
+        delivery: "Delivery",
+        pickup: "Pickup",
+        namePlace: "Full Name",
+        phonePlace: "Phone Number",
+        addressPlace: "Detailed Address (Delivery only)",
+        confirmBtn: "Confirm & Send via WhatsApp",
+        toastMsg: "Added to cart successfully",
+        currency: "EGP"
+    }
+};
+
+// المنيو (بنفس الأسعار والأصناف)
 const menuData = [
-    // أولاً: المحاشي
     { id: 1, category: "المحاشي", name: "ربع كيلو محاشي مشكل / ورق عنب", price: 40, img: foodImg },
     { id: 2, category: "المحاشي", name: "نصف كيلو محاشي مشكل / ورق عنب", price: 80, img: foodImg },
     { id: 3, category: "المحاشي", name: "كيلو محاشي مشكل / ورق عنب", price: 160, img: foodImg },
-
-    // ثانياً: الحواوشي
     { id: 4, category: "الحواوشي", name: "رغيف حواوشي عادي", price: 25, img: foodImg },
     { id: 5, category: "الحواوشي", name: "رغيف حواوشي وسط", price: 30, img: foodImg },
     { id: 6, category: "الحواوشي", name: "رغيف حواوشي خصوصي كندوز", price: 50, img: foodImg },
     { id: 7, category: "الحواوشي", name: "رغيف حواوشي ضاني", price: 60, img: foodImg },
-
-    // ثالثاً: الساندوتشات
     { id: 8, category: "الساندوتشات", name: "ساندوتش لحمة", price: 75, img: foodImg },
     { id: 9, category: "الساندوتشات", name: "ساندوتش طرب", price: 65, img: foodImg },
     { id: 10, category: "الساندوتشات", name: "ساندوتش كفتة كندوز", price: 35, img: foodImg },
     { id: 11, category: "الساندوتشات", name: "ساندوتش كفتة ضاني", price: 40, img: foodImg },
-
-    // رابعاً: طواجن اللحوم
     { id: 12, category: "طواجن اللحوم", name: "طاجن صغير (كندوز)", price: 60, img: foodImg },
     { id: 13, category: "طواجن اللحوم", name: "طاجن صغير (ضاني)", price: 70, img: foodImg },
     { id: 14, category: "طواجن اللحوم", name: "طاجن وسط (كندوز)", price: 110, img: foodImg },
@@ -31,23 +57,17 @@ const menuData = [
     { id: 19, category: "طواجن اللحوم", name: "طاجن عكاوى / فواكه السعادة (ضاني)", price: 225, img: foodImg },
     { id: 20, category: "طواجن اللحوم", name: "طاجن لحمة برأس والقلب السمين (كندوز)", price: 400, img: foodImg },
     { id: 21, category: "طواجن اللحوم", name: "طاجن لحمة برأس والقلب السمين (ضاني)", price: 450, img: foodImg },
-
-    // خامساً: الطرب
     { id: 22, category: "الطرب", name: "ربع كيلو طرب (كندوز)", price: 110, img: foodImg },
     { id: 23, category: "الطرب", name: "نصف كيلو طرب (كندوز)", price: 200, img: foodImg },
     { id: 24, category: "الطرب", name: "نصف كيلو طرب (ضاني)", price: 400, img: foodImg },
     { id: 25, category: "الطرب", name: "كيلو طرب (كندوز)", price: 300, img: foodImg },
     { id: 26, category: "الطرب", name: "كيلو طرب (ضاني)", price: 800, img: foodImg },
     { id: 27, category: "الطرب", name: "طاجن طرب", price: 600, img: foodImg },
-
-    // سادساً: مشاوى اللحوم البلدي
     { id: 28, category: "مشاوى اللحوم البلدي", name: "ثمن كيلو لحمة بلدي أو كباب (كندوز)", price: 110, img: foodImg },
     { id: 29, category: "مشاوى اللحوم البلدي", name: "ربع كيلو ريش أو كباب (كندوز)", price: 200, img: foodImg },
     { id: 30, category: "مشاوى اللحوم البلدي", name: "ربع كيلو ريش أو كباب (ضاني)", price: 400, img: foodImg },
     { id: 31, category: "مشاوى اللحوم البلدي", name: "نصف كيلو ريش أو كباب (كندوز)", price: 400, img: foodImg },
     { id: 32, category: "مشاوى اللحوم البلدي", name: "نصف كيلو ريش أو كباب (ضاني)", price: 800, img: foodImg },
-
-    // سابعاً: الكفتة
     { id: 33, category: "الكفتة", name: "ثمن كيلو كفتة بلدي + سلطات (كندوز)", price: 60, img: foodImg },
     { id: 34, category: "الكفتة", name: "ربع كيلو كفتة بلدي (كندوز)", price: 110, img: foodImg },
     { id: 35, category: "الكفتة", name: "ربع كيلو كفتة بلدي (ضاني)", price: 125, img: foodImg },
@@ -57,16 +77,10 @@ const menuData = [
     { id: 39, category: "الكفتة", name: "نصف كيلو كفتة بلدي (ضاني)", price: 225, img: foodImg },
     { id: 40, category: "الكفتة", name: "كيلو كفتة بلدي (كندوز)", price: 400, img: foodImg },
     { id: 41, category: "الكفتة", name: "كيلو كفتة بلدي (ضاني)", price: 450, img: foodImg },
-
-    // ثامناً: المشكلات (لحم وكفتة)
     { id: 42, category: "المشكلات", name: "ربع كيلو لحمة + ثمن كيلو كفتة (كندوز)", price: 250, img: foodImg },
     { id: 43, category: "المشكلات", name: "نصف كيلو لحمة + ربع كيلو كفتة مشكل (كندوز)", price: 330, img: foodImg },
     { id: 44, category: "المشكلات", name: "كيلو مشكل (كندوز)", price: 660, img: foodImg },
-
-    // تاسعاً: صينية الأصدقاء
     { id: 45, category: "صينية الأصدقاء", name: "صينية الأصدقاء (ربع لحمة + ربع كفتة + نصف فرخة)", price: 500, img: foodImg },
-
-    // عاشراً: المكسات
     { id: 46, category: "المكسات", name: "ربع مشوي + ثمن كفتة كندوز (ورك)", price: 140, img: foodImg },
     { id: 47, category: "المكسات", name: "ربع مشوي + ثمن كفتة كندوز (صدر)", price: 150, img: foodImg },
     { id: 48, category: "المكسات", name: "ربع مشوي + نصف كفتة ضاني (ورك)", price: 150, img: foodImg },
@@ -84,22 +98,16 @@ const menuData = [
     { id: 60, category: "المكسات", name: "نصف مشوي + ثمن كفتة ضاني (ورك)", price: 135, img: foodImg },
     { id: 61, category: "المكسات", name: "نصف فرخة + ثمن كفتة ضاني (ورك)", price: 150, img: foodImg },
     { id: 62, category: "المكسات", name: "1 قطعة بروست + ثمن كفتة كندوز (ورك)", price: 180, img: foodImg },
-
-    // حادي عشر: عروض صواني أم هاشم
     { id: 63, category: "عروض صواني أم هاشم", name: "رغيف لحمة بلدي + ربع كيلو طرب + نصف فرخة", price: 850, img: foodImg },
     { id: 64, category: "عروض صواني أم هاشم", name: "نصف كيلو لحمة بلدي + نصف كيلو طرب + نصف فرخة", price: 1650, img: foodImg },
     { id: 65, category: "عروض صواني أم هاشم", name: "كيلو لحمة بلدي + كيلو كفتة بلدي + فرخة + كيلو وربع محشي", price: 2450, img: foodImg },
     { id: 66, category: "عروض صواني أم هاشم", name: "كيلو وربع لحمة بلدي + فرخة + ورقة لحم + كيلو محشي", price: 3250, img: foodImg },
-
-    // ثاني عشر: الفراخ
     { id: 67, category: "الفراخ", name: "ربع صدر (إن وجد)", price: 90, img: foodImg },
     { id: 68, category: "الفراخ", name: "ربع ورك", price: 100, img: foodImg },
     { id: 69, category: "الفراخ", name: "نصف فرخة", price: 175, img: foodImg },
     { id: 70, category: "الفراخ", name: "فرخة مشوية كاملة", price: 350, img: foodImg },
     { id: 71, category: "الفراخ", name: "فرخة كاملة (بدون إضافات)", price: 300, img: foodImg },
     { id: 72, category: "الفراخ", name: "فرخة كاملة + ربع كيلو كفتة", price: 280, img: foodImg },
-
-    // ثالث عشر: وجبات البروست
     { id: 73, category: "وجبات البروست", name: "وجبة 1 قطعة", price: 100, img: foodImg },
     { id: 74, category: "وجبات البروست", name: "وجبة 2 قطعة", price: 130, img: foodImg },
     { id: 75, category: "وجبات البروست", name: "وجبة 3 قطع", price: 190, img: foodImg },
@@ -108,8 +116,6 @@ const menuData = [
     { id: 78, category: "وجبات البروست", name: "وجبة عائلي 8 قطع", price: 500, img: foodImg },
     { id: 79, category: "وجبات البروست", name: "وجبة عائلي 12 قطعة", price: 750, img: foodImg },
     { id: 80, category: "وجبات البروست", name: "وجبة عائلي 16 قطعة", price: 1000, img: foodImg },
-
-    // رابع عشر: السلطات والإضافات
     { id: 81, category: "السلطات والإضافات", name: "كول سلو (صغير)", price: 10, img: foodImg },
     { id: 82, category: "السلطات والإضافات", name: "كول سلو (وسط)", price: 15, img: foodImg },
     { id: 83, category: "السلطات والإضافات", name: "كول سلو (كبير)", price: 20, img: foodImg },
@@ -126,32 +132,65 @@ const menuData = [
 
 let cart = JSON.parse(localStorage.getItem('omHashemCart')) || [];
 
-// 1. تسجيل الـ Service Worker (للأوفلاين)
 if ('serviceWorker' in navigator) {
     window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js')
-            .then(reg => console.log('SW Registered', reg))
-            .catch(err => console.log('SW Error', err));
+        navigator.serviceWorker.register('./sw.js');
     });
 }
 
-// 2. التحكم في الشاشات الافتتاحية
 function skipAd() {
     document.getElementById('ad-screen').classList.add('hidden-screen');
     document.getElementById('splash-screen').classList.remove('hidden-screen');
     setTimeout(() => {
         document.getElementById('splash-screen').classList.add('hidden-screen');
         document.getElementById('main-app').classList.remove('hidden-screen');
+        applyLanguage();
         renderMenu();
         updateCartBadge();
     }, 2000);
 }
 
-// 3. رسم المنيو في الواجهة
+// 1. تغيير اللغة
+function toggleLanguage() {
+    currentLang = currentLang === 'ar' ? 'en' : 'ar';
+    localStorage.setItem('omHashemLang', currentLang);
+    document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+    document.documentElement.lang = currentLang;
+    applyLanguage();
+    renderMenu();
+    renderCartItems();
+}
+
+function applyLanguage() {
+    const t = translations[currentLang];
+    const langSwitch = document.getElementById('lang-switch-text');
+    if(langSwitch) langSwitch.innerText = currentLang === 'ar' ? 'عربي' : 'English';
+    
+    // تحديث نصوص الواجهة
+    if(document.getElementById('lbl-delivery')) document.getElementById('lbl-delivery').innerText = t.delivery;
+    if(document.getElementById('lbl-pickup')) document.getElementById('lbl-pickup').innerText = t.pickup;
+    if(document.getElementById('cust-name')) document.getElementById('cust-name').placeholder = t.namePlace;
+    if(document.getElementById('cust-phone')) document.getElementById('cust-phone').placeholder = t.phonePlace;
+    if(document.getElementById('cust-address')) document.getElementById('cust-address').placeholder = t.addressPlace;
+    if(document.getElementById('confirm-btn-text')) document.getElementById('confirm-btn-text').innerText = t.confirmBtn;
+    if(document.getElementById('toast')) document.getElementById('toast').innerText = t.toastMsg;
+}
+
+// 2. زرار الدارك مود (Rocker Switch CSS Logic in index.html)
+function toggleRockerTheme() {
+    const isDark = document.getElementById('rocker-theme').checked;
+    if(isDark) {
+        document.documentElement.classList.add('dark');
+    } else {
+        document.documentElement.classList.remove('dark');
+    }
+}
+
 function renderMenu() {
+    const t = translations[currentLang];
     const container = document.getElementById('menu-container');
     container.innerHTML = menuData.map(item => `
-        <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 flex flex-col">
+        <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 flex flex-col relative z-0">
             <img src="${item.img}" class="w-full h-48 object-cover" loading="lazy">
             <div class="p-4 flex-grow flex flex-col justify-between">
                 <div>
@@ -159,32 +198,26 @@ function renderMenu() {
                     <h3 class="text-lg font-bold mt-2">${item.name}</h3>
                 </div>
                 <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                    <span class="text-xl font-black text-gray-900 dark:text-white">${item.price} ج.م</span>
-                    <button onclick="addToCart(${item.id})" class="bg-primary hover:bg-red-800 text-white px-6 py-2 rounded-lg font-bold transition">أضف للسلة</button>
+                    <span class="text-xl font-black text-gray-900 dark:text-white">${item.price} ${t.currency}</span>
+                    <button onclick="addToCart(${item.id})" class="bg-primary hover:bg-red-800 text-white px-4 py-2 rounded-lg font-bold transition">${t.addCart}</button>
                 </div>
             </div>
         </div>
     `).join('');
 }
 
-// 4. منطق السلة (إضافة، وحفظ، وتحديث)
 function addToCart(id) {
     const item = menuData.find(i => i.id === id);
     const existing = cart.find(i => i.id === id);
-    if (existing) {
-        existing.quantity++;
-    } else {
-        cart.push({ ...item, quantity: 1 });
-    }
+    if (existing) existing.quantity++;
+    else cart.push({ ...item, quantity: 1 });
     
     saveCart();
     updateCartBadge();
     showToast();
 }
 
-function saveCart() {
-    localStorage.setItem('omHashemCart', JSON.stringify(cart));
-}
+function saveCart() { localStorage.setItem('omHashemCart', JSON.stringify(cart)); }
 
 function updateCartBadge() {
     const count = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -203,17 +236,16 @@ function openCart() {
     document.getElementById('toast').classList.remove('show');
 }
 
-function closeCart() {
-    document.getElementById('cart-modal').classList.add('hidden-screen');
-}
+function closeCart() { document.getElementById('cart-modal').classList.add('hidden-screen'); }
 
 function renderCartItems() {
+    const t = translations[currentLang];
     const container = document.getElementById('cart-items');
     let total = 0;
     
     if (cart.length === 0) {
-        container.innerHTML = '<p class="text-center text-gray-500 py-4 font-bold">السلة فارغة حالياً</p>';
-        document.getElementById('cart-total').innerText = '0 ج.م';
+        container.innerHTML = `<p class="text-center text-gray-500 py-4 font-bold">${t.emptyCart}</p>`;
+        document.getElementById('cart-total').innerText = `0 ${t.currency}`;
         return;
     }
 
@@ -223,49 +255,45 @@ function renderCartItems() {
         <div class="flex justify-between items-center bg-gray-50 dark:bg-gray-800 p-3 rounded border border-gray-200 dark:border-gray-700">
             <div class="flex-grow">
                 <h4 class="font-bold text-sm sm:text-base">${item.name}</h4>
-                <span class="text-sm text-gold">${item.price} ج.م</span>
+                <span class="text-sm text-gold">${item.price} ${t.currency}</span>
             </div>
             <div class="flex items-center gap-2 sm:gap-3 bg-white dark:bg-gray-900 rounded p-1">
-                <button onclick="updateQty(${item.id}, -1)" class="w-8 h-8 flex items-center justify-center font-bold text-red-500 bg-gray-100 dark:bg-gray-800 rounded">-</button>
+                <button onclick="updateQty(${item.id}, -1)" class="w-8 h-8 font-bold text-red-500 bg-gray-100 dark:bg-gray-800 rounded">-</button>
                 <span class="font-bold w-4 text-center">${item.quantity}</span>
-                <button onclick="updateQty(${item.id}, 1)" class="w-8 h-8 flex items-center justify-center font-bold text-green-500 bg-gray-100 dark:bg-gray-800 rounded">+</button>
+                <button onclick="updateQty(${item.id}, 1)" class="w-8 h-8 font-bold text-green-500 bg-gray-100 dark:bg-gray-800 rounded">+</button>
             </div>
         </div>`;
     }).join('');
     
-    document.getElementById('cart-total').innerText = total + ' ج.م';
+    document.getElementById('cart-total').innerText = `${total} ${t.currency}`;
 }
 
 function updateQty(id, change) {
     const item = cart.find(i => i.id === id);
     if (item) {
         item.quantity += change;
-        if (item.quantity <= 0) {
-            cart = cart.filter(i => i.id !== id);
-        }
+        if (item.quantity <= 0) cart = cart.filter(i => i.id !== id);
         saveCart();
         updateCartBadge();
         renderCartItems();
     }
 }
 
-// 5. نموذج الطلب والتواصل مع واتساب
 function toggleOrderType() {
     const isDelivery = document.querySelector('input[name="orderType"]:checked').value === 'delivery';
-    const addressField = document.getElementById('cust-address');
-    addressField.style.display = isDelivery ? 'block' : 'none';
+    document.getElementById('cust-address').style.display = isDelivery ? 'block' : 'none';
 }
 
 function sendOrderToWhatsApp() {
-    if (cart.length === 0) return alert('برجاء إضافة منتجات للسلة أولاً');
+    if (cart.length === 0) return alert('برجاء إضافة منتجات للسلة أولاً / Add items to cart first');
     
     const name = document.getElementById('cust-name').value.trim();
     const phone = document.getElementById('cust-phone').value.trim();
     const type = document.querySelector('input[name="orderType"]:checked').value;
     const address = document.getElementById('cust-address').value.trim();
 
-    if (!name || !phone) return alert('برجاء إدخال الاسم ورقم الهاتف');
-    if (type === 'delivery' && !address) return alert('برجاء إدخال العنوان بالتفصيل');
+    if (!name || !phone) return alert('برجاء إدخال الاسم ورقم الهاتف / Please enter name and phone');
+    if (type === 'delivery' && !address) return alert('برجاء إدخال العنوان بالتفصيل / Please enter address');
 
     let orderDetails = `*طلب جديد من تطبيق أم هاشم* 🍔\n\n`;
     orderDetails += `*العميل:* ${name}\n`;
@@ -280,37 +308,43 @@ function sendOrderToWhatsApp() {
         total += itemTotal;
         orderDetails += `▪️ ${item.name} (الكمية: ${item.quantity}) = ${itemTotal} ج.م\n`;
     });
-    
     orderDetails += `\n*الإجمالي المطلوب:* ${total} ج.م\n`;
 
-    // رقم المطعم كما طلبت
     const whatsappNumber = "201060808085"; 
     const encodedText = encodeURIComponent(orderDetails);
-    window.open(`https://wa.me/${whatsappNumber}?text=${encodedText}`, '_blank');
+    
+    // إظهار أنيميشن الساعة الرملية Sand Turn
+    showSandLoader();
+
+    // فتح واتساب في شاشة تانية
+    setTimeout(() => {
+        window.open(`https://wa.me/${whatsappNumber}?text=${encodedText}`, '_blank');
+        // مسح السلة بعد الطلب
+        cart = [];
+        saveCart();
+        updateCartBadge();
+        closeCart();
+    }, 1500);
 }
 
-// 6. الإعدادات، الدارك مود، وتحميل التطبيق (PWA)
+// 3. أنيميشن الساعة الرملية Sand Turn
+function showSandLoader() {
+    document.getElementById('sand-loader-overlay').classList.remove('hidden-screen');
+}
+function hideSandLoader() {
+    document.getElementById('sand-loader-overlay').classList.add('hidden-screen');
+}
+
 function toggleSettings() {
     document.getElementById('settings-modal').classList.toggle('hidden-screen');
 }
 
-function toggleTheme() {
-    document.documentElement.classList.toggle('dark');
-    const themeText = document.getElementById('theme-text');
-    if (document.documentElement.classList.contains('dark')) {
-        themeText.innerText = 'دارك';
-    } else {
-        themeText.innerText = 'فاتح';
-    }
-}
-
+// 4. برمجة التحميل (PWA) مع زرار Download Ring
 let deferredPrompt;
-const installBtn = document.getElementById('install-btn');
-
 window.addEventListener('beforeinstallprompt', (e) => {
     e.preventDefault();
     deferredPrompt = e;
-    if (installBtn) installBtn.classList.remove('hidden-screen');
+    document.getElementById('dl-ring-container').style.display = 'flex';
 });
 
 async function installPWA() {
@@ -318,10 +352,11 @@ async function installPWA() {
         deferredPrompt.prompt();
         const { outcome } = await deferredPrompt.userChoice;
         if (outcome === 'accepted') {
-            installBtn.classList.add('hidden-screen');
+            document.getElementById('dl-ring-container').style.display = 'none';
         }
         deferredPrompt = null;
     } else {
         alert('لتثبيت التطبيق: افتح خيارات المتصفح واضغط "إضافة للشاشة الرئيسية".');
     }
-}
+    }
+     
