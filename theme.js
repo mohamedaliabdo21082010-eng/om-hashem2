@@ -23,6 +23,12 @@ renderMenu = function () {
             body = `<div class="trays">${items.map((i, k) => `<article class="dish tray"><img loading="lazy" src="${i.img}" alt="" style="object-position:${crops[k % 4]}"><h3>${i.name}</h3>${price(i, t)}${addBtn(i, t)}</article>`).join('')}</div>`;
         } else if (/السلطات/.test(cat)) {
             body = `<div class="sides">${items.map(i => `<article class="dish side"><h3>${i.name}</h3>${price(i, t)}${addBtn(i, t)}</article>`).join('')}</div>`;
+        } else if (/البروست/.test(cat)) {
+            body = `<div class="pieces">${items.map(i => `<article class="dish piece"><b>${(i.name.match(/\d+/) || [''])[0]}</b><h3>${i.name}</h3>${price(i, t)}${addBtn(i, t)}</article>`).join('')}</div>`;
+        } else if (/طواجن|الكفتة|المكسات/.test(cat)) {
+            body = `<div class="board"><div class="list">${items.map(i => row(i, t)).join('')}</div></div>`;
+        } else if (/الساندوتشات|الفراخ/.test(cat) && items.length > 1) {
+            body = `<div class="duo">${items.slice(0, 2).map((i, k) => `<article class="dish arch"><img loading="lazy" src="${i.img}" alt="" style="object-position:${crops[(n + k) % 4]}"><h3>${i.name}</h3>${price(i, t)}${addBtn(i, t)}</article>`).join('')}</div><div class="list">${items.slice(2).map(i => row(i, t)).join('')}</div>`;
         } else {
             const [first, ...rest] = items;
             body = `<article class="dish lead"><img loading="lazy" src="${first.img}" alt="" style="object-position:${crops[n % 4]}"><div><h3>${first.name}</h3>${price(first, t)}${addBtn(first, t)}</div></article><div class="list">${rest.map(i => row(i, t)).join('')}</div>`;
@@ -49,4 +55,33 @@ addToCart = function (id) {
 };
 const cartOpen = openCart;
 openCart = function () { hideToast(); cartOpen(); };
-  
+
+// ===== Final polish =====
+const icon = d => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const [gearBtn, cartBtn] = document.querySelectorAll('#main-app header button');
+gearBtn.innerHTML = icon('<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>');
+gearBtn.setAttribute('aria-label', 'الإعدادات');
+cartBtn.setAttribute('aria-label', 'السلة');
+cartBtn.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = ''; });
+cartBtn.insertAdjacentHTML('afterbegin', icon('<path d="M5 8h14l-1.2 12H6.2L5 8Z"/><path d="M9 10V7a3 3 0 0 1 6 0v3"/>'));
+
+const header = document.querySelector('#main-app header');
+new ResizeObserver(() => header.offsetHeight && document.documentElement.style.setProperty('--head', header.offsetHeight + 'px')).observe(header);
+
+// القسم المختار يفضل ظاهر في نص الشريط
+const oldCategories = renderCategories;
+renderCategories = function () {
+    const bar = $('category-filters'), x = bar.scrollLeft;
+    oldCategories();
+    bar.scrollLeft = x;
+    const on = bar.querySelector('.bg-primary');
+    if (!on || !bar.offsetWidth) return;
+    const a = on.getBoundingClientRect(), b = bar.getBoundingClientRect();
+    bar.scrollBy({ left: a.left + a.width / 2 - b.left - b.width / 2, behavior: 'smooth' });
+};
+const pickCategory = setCategory;
+setCategory = function (cat) {
+    pickCategory(cat);
+    const menu = $('menu-container');
+    if (menu.getBoundingClientRect().top < header.offsetHeight + 60) menu.scrollIntoView();
+};
