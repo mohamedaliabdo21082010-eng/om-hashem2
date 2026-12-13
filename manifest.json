@@ -9,14 +9,14 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://ai-seek-user-image.s3.us-east-1.amazonaws.com/202612/12/5783acbe10d5430b9c4a223244a90bd7ifl0.jpg",
+      "src": "./photo om hashem.jpg.png",
       "sizes": "192x192",
-      "type": "image/jpeg"
+      "type": "image/png"
     },
     {
-      "src": "https://ai-seek-user-image.s3.us-east-1.amazonaws.com/202612/12/5783acbe10d5430b9c4a223244a90bd7ifl0.jpg",
+      "src": "./photo om hashem.jpg.png",
       "sizes": "512x512",
-      "type": "image/jpeg"
+      "type": "image/png"
     }
   ]
 }
