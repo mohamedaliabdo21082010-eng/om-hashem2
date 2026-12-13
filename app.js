@@ -1,5 +1,7 @@
 const foodImg = "./food.jpg.png";
 let currentLang = localStorage.getItem('omHashemLang') || 'ar';
+let activeCategory = 'All';
+let searchQuery = '';
 
 const translations = {
     ar: {
@@ -8,7 +10,7 @@ const translations = {
         phonePlace: "رقم الهاتف", addressPlace: "العنوان بالتفصيل (للدليفري فقط)",
         confirmBtn: "تأكيد وإرسال الطلب عبر واتساب", toastMsg: "تمت الإضافة إلى السلة بنجاح",
         currency: "ج.م", addressTitle: "📍 عنوان المطعم:", addressText: "مطعم أم هاشم - مدينة بدر، بجوار الخزان", 
-        mapBtn: "🗺️ عرض على الخريطة"
+        mapBtn: "🗺️ عرض على الخريطة", all: "الكل", searchPlace: "ابحث عن صنف..."
     },
     en: {
         addCart: "Add to Cart", emptyCart: "Cart is empty", total: "Total:",
@@ -16,7 +18,7 @@ const translations = {
         phonePlace: "Phone Number", addressPlace: "Detailed Address (Delivery only)",
         confirmBtn: "Confirm & Send via WhatsApp", toastMsg: "Added to cart successfully",
         currency: "EGP", addressTitle: "📍 Restaurant Address:", addressText: "Om Hashem - Badr City, Next to the tank", 
-        mapBtn: "🗺️ View on Map"
+        mapBtn: "🗺️ View on Map", all: "All", searchPlace: "Search items..."
     }
 };
 
@@ -128,6 +130,7 @@ function skipAd() {
         document.getElementById('splash-screen').classList.add('hidden-screen');
         document.getElementById('main-app').classList.remove('hidden-screen');
         applyLanguage();
+        renderCategories();
         renderMenu();
         updateCartBadge();
     }, 2000);
@@ -139,6 +142,7 @@ function toggleLanguage() {
     document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
     document.documentElement.lang = currentLang;
     applyLanguage();
+    renderCategories();
     renderMenu();
     renderCartItems();
 }
@@ -159,6 +163,7 @@ function applyLanguage() {
     if(document.getElementById('address-title')) document.getElementById('address-title').innerText = t.addressTitle;
     if(document.getElementById('address-text')) document.getElementById('address-text').innerText = t.addressText;
     if(document.getElementById('map-btn-text')) document.getElementById('map-btn-text').innerText = t.mapBtn;
+    if(document.getElementById('search-input')) document.getElementById('search-input').placeholder = t.searchPlace;
 }
 
 function toggleRockerTheme() {
@@ -167,24 +172,89 @@ function toggleRockerTheme() {
     else document.documentElement.classList.remove('dark');
 }
 
+// دالة رسم زراير الأقسام
+function renderCategories() {
+    const t = translations[currentLang];
+    const container = document.getElementById('category-filters');
+    const categories = ['All', ...new Set(menuData.map(item => item.category))];
+    
+    container.innerHTML = categories.map(cat => {
+        const isSelected = cat === activeCategory;
+        const catName = cat === 'All' ? t.all : cat;
+        const activeClass = isSelected 
+            ? 'bg-primary dark:bg-gold text-white dark:text-black border-transparent' 
+            : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border-gray-200 dark:border-gray-700';
+        return `<button onclick="setCategory('${cat}')" class="whitespace-nowrap px-6 py-2 rounded-full font-bold transition-all shadow-sm border ${activeClass}">${catName}</button>`;
+    }).join('');
+}
+
+// دالة تغيير القسم
+function setCategory(cat) {
+    activeCategory = cat;
+    renderCategories();
+    renderMenu();
+}
+
+// دالة البحث
+function handleSearch(val) {
+    searchQuery = val.toLowerCase();
+    renderMenu();
+}
+
+// دالة المنيو الجديدة بالبحث والفلترة
 function renderMenu() {
     const t = translations[currentLang];
     const container = document.getElementById('menu-container');
-    container.innerHTML = menuData.map(item => `
-        <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 flex flex-col relative z-0">
-            <img src="${item.img}" class="w-full h-48 object-cover" loading="lazy">
-            <div class="p-4 flex-grow flex flex-col justify-between">
-                <div>
-                    <span class="text-xs text-primary dark:text-gold font-bold px-2 py-1 bg-gray-100 dark:bg-gray-900 rounded">${item.category}</span>
-                    <h3 class="text-lg font-bold mt-2">${item.name}</h3>
-                </div>
-                <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
-                    <span class="text-xl font-black text-gray-900 dark:text-white">${item.price} ${t.currency}</span>
-                    <button onclick="addToCart(${item.id})" class="bg-primary hover:bg-red-800 text-white px-4 py-2 rounded-lg font-bold transition">${t.addCart}</button>
+    
+    // فلترة الداتا بناءً على البحث والقسم
+    let filteredData = menuData.filter(item => {
+        const matchCat = activeCategory === 'All' || item.category === activeCategory;
+        const matchSearch = item.name.toLowerCase().includes(searchQuery);
+        return matchCat && matchSearch;
+    });
+
+    if (filteredData.length === 0) {
+        container.innerHTML = `<div class="w-full text-center py-10 text-gray-500 font-bold text-xl">لا توجد نتائج / No results found</div>`;
+        return;
+    }
+
+    // تجميع العناصر حسب القسم
+    const categories = {};
+    filteredData.forEach(item => {
+        if (!categories[item.category]) categories[item.category] = [];
+        categories[item.category].push(item);
+    });
+
+    let html = '';
+    for (const category in categories) {
+        html += `
+        <div class="mb-10 w-full animate-fade-in">
+            <h2 class="text-2xl md:text-3xl font-black text-primary dark:text-gold border-b-2 border-primary dark:border-gold pb-2 mb-6 inline-block">${category}</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        `;
+        
+        html += categories[category].map(item => `
+            <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 flex flex-col relative z-0">
+                <img src="${item.img}" class="w-full h-48 object-cover" loading="lazy">
+                <div class="p-4 flex-grow flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold mt-2">${item.name}</h3>
+                    </div>
+                    <div class="flex justify-between items-center mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                        <span class="text-xl font-black text-gray-900 dark:text-white">${item.price} ${t.currency}</span>
+                        <button onclick="addToCart(${item.id})" class="bg-primary hover:bg-red-800 text-white px-4 py-2 rounded-lg font-bold transition shadow-md">${t.addCart}</button>
+                    </div>
                 </div>
             </div>
+        `).join('');
+        
+        html += `
+            </div>
         </div>
-    `).join('');
+        `;
+    }
+    
+    container.innerHTML = html;
 }
 
 function addToCart(id) {
@@ -266,56 +336,4 @@ function sendOrderToWhatsApp() {
     const name = document.getElementById('cust-name').value.trim();
     const phone = document.getElementById('cust-phone').value.trim();
     const type = document.querySelector('input[name="orderType"]:checked').value;
-    const address = document.getElementById('cust-address').value.trim();
-
-    if (!name || !phone) return alert('برجاء إدخال الاسم ورقم الهاتف');
-    if (type === 'delivery' && !address) return alert('برجاء إدخال العنوان بالتفصيل');
-
-    let orderDetails = `*طلب جديد من تطبيق أم هاشم* 🍔\n\n`;
-    orderDetails += `*العميل:* ${name}\n*الهاتف:* ${phone}\n*نوع الطلب:* ${type === 'delivery' ? 'دليفري' : 'استلام من المطعم'}\n`;
-    if (type === 'delivery') orderDetails += `*العنوان:* ${address}\n\n`;
-    
-    orderDetails += `*--- تفاصيل الطلب ---*\n`;
-    let total = 0;
-    cart.forEach(item => {
-        const itemTotal = item.price * item.quantity;
-        total += itemTotal;
-        orderDetails += `▪️ ${item.name} (الكمية: ${item.quantity}) = ${itemTotal} ج.م\n`;
-    });
-    orderDetails += `\n*الإجمالي المطلوب:* ${total} ج.م\n`;
-
-    const whatsappNumber = "201060808085"; 
-    const encodedText = encodeURIComponent(orderDetails);
-    
-    showSandLoader();
-
-    setTimeout(() => {
-        window.open(`https://wa.me/${whatsappNumber}?text=${encodedText}`, '_blank');
-        cart = []; saveCart(); updateCartBadge(); closeCart();
-    }, 1500);
-}
-
-function showSandLoader() { document.getElementById('sand-loader-overlay').classList.remove('hidden-screen'); }
-function hideSandLoader() { document.getElementById('sand-loader-overlay').classList.add('hidden-screen'); }
-function toggleSettings() { document.getElementById('settings-modal').classList.toggle('hidden-screen'); }
-
-let deferredPrompt;
-window.addEventListener('beforeinstallprompt', (e) => {
-    e.preventDefault();
-    deferredPrompt = e;
-    document.getElementById('dl-ring-container').style.display = 'flex';
-});
-
-async function installPWA() {
-    if (deferredPrompt) {
-        deferredPrompt.prompt();
-        const { outcome } = await deferredPrompt.userChoice;
-        if (outcome === 'accepted') {
-            document.getElementById('dl-ring-container').style.display = 'none';
-        }
-        deferredPrompt = null;
-    } else {
-        alert('للتثبيت: افتح القائمة (ثلاث نقط) واضغط "Install App" أو "إضافة للشاشة الرئيسية".');
-    }
-     }
-     
+    const address = document.getElementById('cust-a
