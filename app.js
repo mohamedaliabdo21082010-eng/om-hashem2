@@ -1,3 +1,6 @@
+// اكتب رقم واتساب المطعم هنا بكود الدولة من غير + (مثال: 2010xxxxxxxx)
+const WHATSAPP_NUMBER = "";
+
 const foodImg = "./food.jpg.png";
 let currentLang = localStorage.getItem('omHashemLang') || 'ar';
 let activeCategory = 'All';
@@ -328,8 +331,30 @@ function toggleOrderType() {
 
 function sendOrderToWhatsApp() {
     if (cart.length === 0) return alert('برجاء إضافة منتجات للسلة أولاً');
-    
-    const name = document.getElementById('cust-name').value.trim();
+
+const name = document.getElementById('cust-name').value.trim();
     const phone = document.getElementById('cust-phone').value.trim();
     const type = document.querySelector('input[name="orderType"]:checked').value;
-    const address = docum
+    const address = document.getElementById('cust-address').value.trim();
+
+    if (!name || !phone || (type === 'delivery' && !address)) return alert('برجاء إكمال البيانات');
+    if (!WHATSAPP_NUMBER) return alert('لم يتم إضافة رقم واتساب المطعم بعد');
+
+    const total = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    const lines = cart.map(i => `- ${i.name} × ${i.quantity} = ${i.price * i.quantity} ج.م`);
+    const msg = [
+        'طلب جديد من مطعم أم هاشم',
+        `الاسم: ${name}`,
+        `الهاتف: ${phone}`,
+        type === 'delivery' ? `دليفري - العنوان: ${address}` : 'استلام من المطعم',
+        '', ...lines, '',
+        `الإجمالي: ${total} ج.م`
+    ].join('\n');
+
+    document.getElementById('sand-loader-overlay').classList.remove('hidden-screen');
+    window.location.href = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
+}
+
+function hideSandLoader() {
+    document.getElementById('sand-loader-overlay').classList.add('hidden-screen');
+}
