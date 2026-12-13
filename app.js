@@ -10,7 +10,7 @@ const translations = {
         phonePlace: "رقم الهاتف", addressPlace: "العنوان بالتفصيل (للدليفري فقط)",
         confirmBtn: "تأكيد وإرسال الطلب عبر واتساب", toastMsg: "تمت الإضافة إلى السلة بنجاح",
         currency: "ج.م", addressTitle: "📍 عنوان المطعم:", addressText: "مطعم أم هاشم - مدينة بدر، بجوار الخزان", 
-        mapBtn: "🗺️ عرض على الخريطة", all: "الكل", searchPlace: "ابحث عن صنف..."
+        mapBtn: "🗺️ عرض على الخريطة", all: "الكل", searchPlace: "ابحث عن صنف الأكل هنا..."
     },
     en: {
         addCart: "Add to Cart", emptyCart: "Cart is empty", total: "Total:",
@@ -18,7 +18,7 @@ const translations = {
         phonePlace: "Phone Number", addressPlace: "Detailed Address (Delivery only)",
         confirmBtn: "Confirm & Send via WhatsApp", toastMsg: "Added to cart successfully",
         currency: "EGP", addressTitle: "📍 Restaurant Address:", addressText: "Om Hashem - Badr City, Next to the tank", 
-        mapBtn: "🗺️ View on Map", all: "All", searchPlace: "Search items..."
+        mapBtn: "🗺️ View on Map", all: "All", searchPlace: "Search for food here..."
     }
 };
 
@@ -172,7 +172,6 @@ function toggleRockerTheme() {
     else document.documentElement.classList.remove('dark');
 }
 
-// دالة رسم زراير الأقسام
 function renderCategories() {
     const t = translations[currentLang];
     const container = document.getElementById('category-filters');
@@ -182,31 +181,27 @@ function renderCategories() {
         const isSelected = cat === activeCategory;
         const catName = cat === 'All' ? t.all : cat;
         const activeClass = isSelected 
-            ? 'bg-primary dark:bg-gold text-white dark:text-black border-transparent' 
+            ? 'bg-primary dark:bg-gold text-white dark:text-black border-transparent scale-105 shadow-md' 
             : 'bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 border-gray-200 dark:border-gray-700';
-        return `<button onclick="setCategory('${cat}')" class="whitespace-nowrap px-6 py-2 rounded-full font-bold transition-all shadow-sm border ${activeClass}">${catName}</button>`;
+        return `<button onclick="setCategory('${cat}')" class="whitespace-nowrap px-6 py-2 rounded-full font-bold transition-all border ${activeClass}">${catName}</button>`;
     }).join('');
 }
 
-// دالة تغيير القسم
 function setCategory(cat) {
     activeCategory = cat;
     renderCategories();
     renderMenu();
 }
 
-// دالة البحث
 function handleSearch(val) {
     searchQuery = val.toLowerCase();
     renderMenu();
 }
 
-// دالة المنيو الجديدة بالبحث والفلترة
 function renderMenu() {
     const t = translations[currentLang];
     const container = document.getElementById('menu-container');
     
-    // فلترة الداتا بناءً على البحث والقسم
     let filteredData = menuData.filter(item => {
         const matchCat = activeCategory === 'All' || item.category === activeCategory;
         const matchSearch = item.name.toLowerCase().includes(searchQuery);
@@ -218,7 +213,6 @@ function renderMenu() {
         return;
     }
 
-    // تجميع العناصر حسب القسم
     const categories = {};
     filteredData.forEach(item => {
         if (!categories[item.category]) categories[item.category] = [];
@@ -234,7 +228,7 @@ function renderMenu() {
         `;
         
         html += categories[category].map(item => `
-            <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 flex flex-col relative z-0">
+            <div class="bg-white dark:bg-gray-800 rounded-xl overflow-hidden shadow-lg border border-gray-200 dark:border-gray-700 flex flex-col relative z-0 hover:-translate-y-1 transition-transform duration-300">
                 <img src="${item.img}" class="w-full h-48 object-cover" loading="lazy">
                 <div class="p-4 flex-grow flex flex-col justify-between">
                     <div>
@@ -336,4 +330,6 @@ function sendOrderToWhatsApp() {
     const name = document.getElementById('cust-name').value.trim();
     const phone = document.getElementById('cust-phone').value.trim();
     const type = document.querySelector('input[name="orderType"]:checked').value;
-    const address = document.getElementById('cust-a
+    const address = document.getElementById('cust-address').value.trim();
+
+    if (!name || !phone) return alert('برجاء إدخال الاسم ورقم الها
