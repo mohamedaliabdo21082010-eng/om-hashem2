@@ -30,14 +30,12 @@
         .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px); opacity: 0; transition: all 0.3s ease; z-index: 1000; cursor: pointer; pointer-events: none; }
         .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-        /* 1. Rocker Switch (Dark Mode) */
         .rocker-switch { position: relative; display: inline-block; width: 60px; height: 30px; border-radius: 15px; background: #ccc; cursor: pointer; box-shadow: inset 0 2px 5px rgba(0,0,0,0.3); transition: 0.3s; }
         .rocker-switch input { opacity: 0; width: 0; height: 0; }
         .rocker-knob { position: absolute; top: 2px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: linear-gradient(145deg, #ffffff, #e6e6e6); box-shadow: 0 2px 5px rgba(0,0,0,0.3); transition: 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55); }
         .rocker-switch input:checked + .rocker-knob { transform: translateX(30px); background: linear-gradient(145deg, #333, #111); border: 1px solid #d4af37; }
         .dark-bg-check:has(input:checked) { background: #8b0000; }
 
-        /* 2. Download Ring */
         .dl-ring-btn { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 10px 20px; border-radius: 30px; border: 2px solid #8b0000; color: #8b0000; font-weight: bold; cursor: pointer; transition: all 0.3s ease; background: transparent; overflow: hidden; position: relative; }
         .dl-ring-btn:hover { background: #8b0000; color: white; }
         .dark .dl-ring-btn { border-color: #d4af37; color: #d4af37; }
@@ -45,7 +43,6 @@
         .dl-icon { width: 24px; height: 24px; border: 2px solid currentColor; border-radius: 50%; display: flex; align-items: center; justify-content: center; border-top-color: transparent; animation: spin 2s linear infinite; }
         .dl-icon::after { content: '↓'; font-size: 14px; animation: none; display: block; }
         
-        /* 3. Sand Turn (Hourglass) */
         .sand-turn-container { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
         .hourglass { width: 50px; height: 70px; background: repeating-conic-gradient(from 180deg at 50% 50%, transparent 0deg, transparent 90deg, #d4af37 90deg, #d4af37 270deg, transparent 270deg); clip-path: polygon(0 0, 100% 0, 50% 50%, 100% 100%, 0 100%, 50% 50%); animation: flip 2s ease-in-out infinite; }
         @keyframes flip { 0% { transform: rotate(0deg); } 100% { transform: rotate(180deg); } }
@@ -54,7 +51,6 @@
 </head>
 <body class="bg-gray-50 dark:bg-darkBg text-gray-900 dark:text-white transition-colors duration-300">
 
-    <!-- شاشة الإعلان -->
     <div id="ad-screen" class="fullscreen-overlay bg-black">
         <a href="https://bio.site/mohamedali1" target="_blank" class="w-full h-full relative block">
             <img src="./ad-banner.png.png" onerror="this.src='https://images.unsplash.com/photo-1555396273-367ea4eb4db5?w=800'" class="w-full h-full object-cover opacity-80">
@@ -65,14 +61,12 @@
         <button onclick="skipAd()" class="absolute top-5 right-5 bg-white/20 backdrop-blur text-white px-4 py-2 rounded-full z-50 font-bold border border-white/30">تخطي الإعلان</button>
     </div>
 
-    <!-- شاشة الافتتاحية -->
     <div id="splash-screen" class="fullscreen-overlay hidden-screen">
         <img src="./photo om hashem.jpg.png" class="w-48 h-48 rounded-full border-4 border-gold shadow-[0_0_30px_rgba(212,175,55,0.5)] mb-4 object-cover">
         <h2 class="text-4xl font-black text-gold">أم هاشم</h2>
         <p class="text-gray-400 mt-2 text-lg">الخبرة تكفي</p>
     </div>
 
-    <!-- التطبيق الأساسي -->
     <div id="main-app" class="hidden-screen flex flex-col min-h-screen relative">
         <header class="sticky top-0 bg-white/95 dark:bg-black/95 backdrop-blur-md border-b border-gray-200 dark:border-gray-800 z-40 p-4 flex justify-between items-center shadow-sm">
             <div class="flex items-center gap-3">
@@ -86,20 +80,17 @@
             </div>
         </header>
 
-        <!-- نافذة الإعدادات الجديدة -->
         <div id="settings-modal" class="hidden-screen fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4">
             <div class="bg-white dark:bg-gray-900 w-full max-w-sm rounded-xl p-6 relative border border-gray-700 shadow-2xl">
                 <button onclick="toggleSettings()" class="absolute top-4 left-4 text-3xl text-gray-500">&times;</button>
                 <h2 class="text-2xl font-bold mb-6 text-gold border-b border-gray-700 pb-2">الإعدادات / Settings</h2>
                 
                 <div class="space-y-6">
-                    <!-- زرار اللغة -->
                     <div class="flex justify-between items-center bg-gray-100 dark:bg-gray-800 p-3 rounded-lg">
                         <span class="font-bold">اللغة / Language</span>
                         <button onclick="toggleLanguage()" class="bg-primary text-white px-4 py-1 rounded font-bold" id="lang-switch-text">English</button>
                     </div>
 
-                    <!-- الدارك مود (Rocker Switch) -->
                     <div class="flex justify-between items-center bg-gray-100 dark:bg-gray-800 p-3 rounded-lg">
                         <span class="font-bold">المظهر / Theme</span>
                         <label class="rocker-switch dark-bg-check">
@@ -108,7 +99,6 @@
                         </label>
                     </div>
 
-                    <!-- زرار التحميل (Download Ring) -->
                     <div id="dl-ring-container" class="flex justify-center mt-4" style="display: none;">
                         <button onclick="installPWA()" class="dl-ring-btn w-full">
                             <div class="dl-icon"></div>
@@ -120,6 +110,19 @@
         </div>
 
         <main class="flex-grow container mx-auto p-4 pb-24">
+            <div class="bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-4 mb-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3 w-full md:w-auto">
+                    <span class="text-3xl">📍</span>
+                    <div>
+                        <h3 id="address-title" class="font-bold text-lg text-primary dark:text-gold">📍 عنوان المطعم:</h3>
+                        <p id="address-text" class="text-gray-700 dark:text-gray-300 font-bold">مطعم أم هاشم - مدينة بدر، بجوار الخزان</p>
+                    </div>
+                </div>
+                <a href="https://maps.google.com/?cid=2894527739174751378&entry=gps" target="_blank" class="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 rounded-lg font-bold transition flex items-center gap-2 w-full md:w-auto justify-center shadow-md">
+                    <span id="map-btn-text">🗺️ عرض على الخريطة</span>
+                </a>
+            </div>
+
             <div id="menu-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
         </main>
 
@@ -129,7 +132,6 @@
         </footer>
     </div>
 
-    <!-- نافذة السلة -->
     <div id="cart-modal" class="hidden-screen fixed inset-0 bg-black/90 z-50 flex items-center justify-center p-4 overflow-y-auto">
         <div class="bg-white dark:bg-gray-900 w-full max-w-lg rounded-xl p-6 relative border border-gray-700 my-8">
             <button onclick="closeCart()" class="absolute top-4 left-4 text-3xl text-gray-500">&times;</button>
@@ -160,7 +162,6 @@
         </div>
     </div>
 
-    <!-- شاشة الانتظار (Sand Turn) بتظهر بعد الطلب -->
     <div id="sand-loader-overlay" class="hidden-screen fixed inset-0 bg-black/95 z-[99999] flex flex-col items-center justify-center backdrop-blur-sm">
         <button onclick="hideSandLoader()" class="absolute top-6 right-6 text-4xl text-gray-400 hover:text-white">&times;</button>
         <div class="sand-turn-container">
@@ -170,12 +171,11 @@
         </div>
     </div>
 
-    <!-- رسالة التنبيه -->
     <div id="toast" class="toast bg-green-600 text-white px-6 py-3 rounded-full font-bold shadow-lg">
         تمت الإضافة إلى السلة بنجاح
     </div>
 
     <script src="./app.js"></script>
 </body>
-                </html>
-                
+                    </html>
+                    
