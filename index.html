@@ -1,4 +1,4 @@
-!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="ar" dir="rtl" class="dark">
 <head>
 <meta charset="UTF-8">
@@ -18,9 +18,41 @@ tailwind.config = { darkMode: 'class', theme: { extend: { colors: { primary: '#8
 body { font-family: 'Cairo', sans-serif; }
 .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); z-index: 100; opacity: 0; transition: .3s; pointer-events: none; }
 .toast.show { opacity: 1; }
+#splash-screen { position: fixed; inset: 0; z-index: 200; background: #111; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+#splash-screen.hidden { display: none; }
+.reveal { animation: up .5s ease-out both; }
+@keyframes up { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: none; } }
+
+body { animation: fade .35s ease-out; }
+@keyframes fade { from { opacity: 0; } }
+button { transition: transform .2s, opacity .2s, background-color .25s; }
+button:active { transform: scale(.95); }
+@media (hover: hover) { button:hover { filter: brightness(1.1); } }
+#splash-screen { transition: opacity .35s, visibility .35s; }
+#splash-screen.hidden { display: flex; opacity: 0; visibility: hidden; }
+.card { opacity: 0; transform: translateY(20px); transition: opacity .4s ease-out, transform .4s cubic-bezier(.2,.8,.2,1); }
+.card.in { opacity: 1; transform: none; }
+.sheet { visibility: hidden; opacity: 0; transition: opacity .3s, visibility .3s; }
+.sheet.open { visibility: visible; opacity: 1; }
+.panel { transition: transform .35s cubic-bezier(.2,.8,.2,1); }
+#cart-overlay .panel { transform: translateX(100%); }
+#checkout-modal .panel { transform: translateY(60px); }
+.sheet.open .panel { transform: none; }
+.step { animation: up .3s ease-out; }
+.bump { animation: bump .35s ease-out; }
+@keyframes bump { 50% { transform: scale(1.35); } }
+.bad { border-color: #dc2626 !important; }
+.no-scroll { overflow: hidden; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .card, .panel { opacity: 1; transform: none !important; } }
 </style>
 </head>
 <body class="bg-gray-50 dark:bg-neutral-900 text-gray-900 dark:text-white">
+
+<div id="splash-screen">
+  <img src="./photo om hashem.jpg.png" alt="أم هاشم" class="w-48 h-48 rounded-full border-4 border-gold object-cover mb-4 reveal">
+  <h2 class="text-4xl font-black text-gold reveal">أم هاشم</h2>
+  <p class="text-gray-400 mt-2 reveal">الخبرة تكفي</p>
+</div>
 
 <header class="sticky top-0 bg-white dark:bg-black z-40 p-4 flex justify-between items-center shadow">
   <h1 class="text-2xl font-black text-primary dark:text-gold">أم هاشم</h1>
@@ -31,13 +63,19 @@ body { font-family: 'Cairo', sans-serif; }
 </header>
 
 <main class="container mx-auto p-4 pb-24">
+  <section class="reveal relative rounded-2xl overflow-hidden mb-5 h-48">
+    <img src="./food.jpg.png" alt="مشويات وبروست أم هاشم" class="w-full h-full object-cover">
+    <div class="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent flex flex-col justify-end p-4 text-white">
+      <h2 class="reveal text-3xl font-black">الخبرة تكفي</h2><p class="reveal font-bold text-gold">مشويات وبروست • مدينة بدر</p>
+    </div>
+  </section>
   <input type="text" id="search-input" oninput="handleSearch(this.value)" placeholder="ابحث عن صنف الأكل هنا..." class="form-input mb-4">
   <div id="category-filters" class="flex gap-3 overflow-x-auto pb-4 mb-4"></div>
   <div id="menu-container"></div>
 </main>
 
-<div id="cart-overlay" class="fixed inset-0 bg-black/60 z-50 hidden" onclick="closeCart()">
-  <div class="absolute top-0 right-0 h-full w-full max-w-md bg-white dark:bg-neutral-900 flex flex-col p-4" onclick="event.stopPropagation()">
+<div id="cart-overlay" class="sheet fixed inset-0 bg-black/60 z-50" onclick="closeCart()">
+  <div class="panel absolute top-0 right-0 h-full w-full max-w-md bg-white dark:bg-neutral-900 flex flex-col p-4" onclick="event.stopPropagation()">
     <div class="flex justify-between mb-4"><h2 class="text-xl font-bold">🛒 سلة المشتريات</h2><button onclick="closeCart()">✕</button></div>
     <div id="cart-items" class="flex-grow overflow-y-auto space-y-3"></div>
     <div class="flex justify-between font-bold text-lg my-4"><span>الإجمالي:</span><span id="cart-total">0 ج.م</span></div>
@@ -45,36 +83,54 @@ body { font-family: 'Cairo', sans-serif; }
   </div>
 </div>
 
-<div id="checkout-modal" class="fixed inset-0 bg-black/80 z-50 hidden overflow-y-auto p-3">
-  <div class="bg-white dark:bg-neutral-900 max-w-lg mx-auto rounded-2xl p-4 space-y-3">
-    <div class="flex justify-between"><h2 class="text-xl font-black">إتمام الطلب</h2><button onclick="closeCheckout()">✕</button></div>
-    <div class="flex gap-2">
-      <button id="tab-delivery" onclick="toggleOrderMode('delivery')" class="flex-1 py-2 rounded-lg font-bold bg-primary text-white">🛵 دليفري</button>
-      <button id="tab-pickup" onclick="toggleOrderMode('pickup')" class="flex-1 py-2 rounded-lg font-bold">🏃 استلام من المطعم</button>
+<div id="checkout-modal" class="sheet fixed inset-0 bg-black/80 z-50 flex items-end sm:items-center justify-center">
+  <div class="panel bg-white dark:bg-neutral-900 w-full max-w-lg max-h-full overflow-y-auto rounded-t-2xl sm:rounded-2xl p-4 space-y-3">
+    <div class="flex justify-between"><h2 id="chk-title" class="text-xl font-black"></h2><button onclick="closeCheckout()" aria-label="إغلاق">✕</button></div>
+    <div class="flex gap-2"><div class="h-1.5 flex-1 rounded bg-primary"></div><div id="bar-2" class="h-1.5 flex-1 rounded bg-gray-300"></div></div>
+
+    <div id="step-1" class="step space-y-3">
+      <div class="flex gap-2">
+        <button id="tab-delivery" onclick="toggleOrderMode('delivery')" class="flex-1 py-3 rounded-lg font-bold border border-primary bg-primary text-white">🛵 دليفري</button>
+        <button id="tab-pickup" onclick="toggleOrderMode('pickup')" class="flex-1 py-3 rounded-lg font-bold border border-primary">🏃 استلام من المطعم</button>
+      </div>
+      <div><input id="chk-name" placeholder="الاسم بالكامل *" autocomplete="name" class="form-input"><p id="err-chk-name" class="text-red-500 text-sm font-bold"></p></div><div><input type="tel" id="chk-phone" placeholder="رقم الموبايل *" autocomplete="tel" class="form-input"><p id="err-chk-phone" class="text-red-500 text-sm font-bold"></p></div>
+      <div id="fields-delivery" class="step space-y-3">
+        <select id="chk-area" class="form-input"><option>مدينة بدر</option><option>الشروق</option><option>هليوبوليس الجديدة</option></select>
+        <div><textarea id="chk-address" placeholder="العنوان بالتفصيل (عمارة، دور، شقة) *" class="form-input"></textarea><p id="err-chk-address" class="text-red-500 text-sm font-bold"></p></div>
+      </div>
+      <p id="fields-pickup" class="step hidden text-sm font-bold">📍 الاستلام من: مدينة بدر، بجوار الخزان</p>
+      <div class="flex gap-4 font-bold">
+        <label><input type="radio" name="when" value="asap" checked onchange="toggleTimeMode('asap')"> في أسرع وقت</label>
+        <label><input type="radio" name="when" value="scheduled" onchange="toggleTimeMode('scheduled')"> وقت محدد النهارده</label>
+      </div>
+      <div><input type="time" id="chk-time-input" class="form-input hidden"><p id="err-chk-time-input" class="text-red-500 text-sm font-bold"></p></div>
+      <button onclick="goStep(2)" class="w-full bg-primary text-white py-4 rounded-xl font-bold">مراجعة الطلب ←</button>
     </div>
-    <input type="text" id="chk-name" placeholder="الاسم بالكامل *" class="form-input">
-    <input type="tel" id="chk-phone" placeholder="رقم الهاتف *" class="form-input">
-    <div id="fields-delivery" class="space-y-3">
-      <select id="chk-area" class="form-input"><option>مدينة بدر</option><option>الشروق</option><option>هليوبوليس الجديدة</option></select>
-      <textarea id="chk-address" placeholder="العنوان بالتفصيل (عمارة، دور، شقة) *" class="form-input"></textarea>
+
+    <div id="step-2" class="step space-y-3 hidden">
+      <div id="chk-items" class="space-y-2"></div>
+      <textarea id="chk-notes" placeholder="ملاحظات على الطلب (اختياري)" maxlength="300" class="form-input"></textarea>
+      <div class="bg-gray-100 dark:bg-gray-800 p-3 rounded-xl space-y-1">
+        <div class="flex justify-between"><span>المجموع الفرعي</span><span id="chk-subtotal"></span></div>
+        <div class="flex justify-between"><span>التوصيل</span><span id="chk-fee"></span></div>
+        <div class="flex justify-between font-black text-lg"><span>الإجمالي</span><span id="chk-total"></span></div>
+      </div>
+      <p id="send-error" role="alert" class="text-red-500 font-bold text-center"></p>
+      <button id="btn-send" onclick="validateAndSend()" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold text-lg">تأكيد وإرسال عبر واتساب 💬</button>
+      <button onclick="goStep(1)" class="w-full py-2 font-bold">→ تعديل البيانات</button>
     </div>
-    <div id="fields-pickup" class="space-y-3 hidden">
-      <label class="block font-bold"><input type="radio" name="pickupTime" value="asap" checked onchange="toggleTimeMode('asap')"> في أسرع وقت</label>
-      <label class="block font-bold"><input type="radio" name="pickupTime" value="scheduled" onchange="toggleTimeMode('scheduled')"> وقت محدد</label>
-      <input type="time" id="chk-time-input" class="form-input hidden">
-      <p class="text-sm">عنوان الاستلام: مدينة بدر، بجوار الخزان</p>
+
+    <div id="step-3" class="step hidden text-center space-y-4 py-6">
+      <div class="text-6xl bump">✅</div>
+      <p class="font-bold">طلبك جاهز في واتساب، اضغط «إرسال» هناك عشان يوصلنا.</p>
+      <a id="wa-link" target="_blank" rel="noopener" class="block bg-green-600 text-white py-3 rounded-xl font-bold">فتح واتساب تاني</a>
+      <button onclick="finishOrder()" class="w-full py-3 font-bold border rounded-xl">بعت الطلب، فضّي السلة</button>
     </div>
-    <textarea id="chk-notes" placeholder="ملاحظات (اختياري)" class="form-input"></textarea>
-    <div class="bg-gray-100 dark:bg-gray-800 p-3 rounded-xl space-y-1">
-      <div class="flex justify-between"><span>المجموع الفرعي:</span><span id="chk-subtotal"></span></div>
-      <div class="flex justify-between"><span>رسوم التوصيل:</span><span id="chk-fee"></span></div>
-      <div class="flex justify-between font-black text-lg"><span>الإجمالي:</span><span id="chk-total"></span></div>
-    </div>
-    <button onclick="validateAndSend()" class="w-full bg-green-600 text-white py-4 rounded-xl font-bold text-lg">تأكيد وإرسال عبر واتساب 💬</button>
   </div>
 </div>
 
 <div id="toast" class="toast bg-green-600 text-white px-6 py-3 rounded-full font-bold">تمت الإضافة للسلة ✅</div>
-<script src="./app.js?v=6"></script>
+<script src="./app.js?v=8"></script>
 </body>
-</html>
+  </html>
+  
