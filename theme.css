@@ -96,3 +96,9 @@ h1, h2 { font-family:'Reem Kufi','IBM Plex Sans Arabic',sans-serif; }
 }
 @media (min-width:768px) { .pieces { grid-template-columns:repeat(4,1fr); } .duo { max-width:640px; margin-inline:auto; } #category-filters { margin:0; padding-inline:0; } }
 .dark #main-app a.bg-blue-600 { color:#1e2116; }
+
+/* ظهور الأصناف واحد ورا التاني وهي مغبشة */
+.sec .soft { opacity:0; transform:translateY(40px); filter:blur(8px); transition:opacity .6s ease-out, transform .6s cubic-bezier(.2,.8,.2,1), filter .6s ease-out; }
+.sec .soft.seen { opacity:1; transform:none; filter:blur(0); }
+@media (prefers-reduced-motion: reduce) { .sec .soft { opacity:1; transform:none; filter:none; } }
+                            
