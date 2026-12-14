@@ -85,3 +85,23 @@ setCategory = function (cat) {
     const menu = $('menu-container');
     if (menu.getBoundingClientRect().top < header.offsetHeight + 60) menu.scrollIntoView();
 };
+
+// ===== ظهور الأصناف مع السكرول =====
+const dishObserver = new IntersectionObserver(entries => entries.filter(e => e.isIntersecting).forEach((e, n) => {
+    const el = e.target;
+    dishObserver.unobserve(el);
+    setTimeout(() => {
+        el.classList.add('seen');
+        setTimeout(() => el.classList.remove('soft', 'seen'), 700); // يرجع طبيعي
+    }, Math.min(n, 6) * 110);
+}), { rootMargin: '0px 0px -40px 0px' });
+
+const plainRender = renderMenu;
+renderMenu = function () {
+    plainRender();
+    document.querySelectorAll('#menu-container .dish').forEach(d => { d.classList.add('soft'); dishObserver.observe(d); });
+};
+
+// ===== العمل من غير نت =====
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
+    
