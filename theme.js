@@ -104,4 +104,91 @@ renderMenu = function () {
 
 // ===== العمل من غير نت =====
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js');
-    
+
+// ===== تفاصيل الصنف =====
+document.body.insertAdjacentHTML('beforeend', `<div id="item-sheet" class="sheet fixed inset-0 bg-black/70 z-50 flex items-end sm:items-center justify-center">
+  <div class="panel w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 space-y-3 text-center">
+    <div class="text-left"><button id="item-close" class="qty" aria-label="إغلاق">✕</button></div>
+    <img id="item-img" alt=""><h2 id="item-name" class="text-2xl font-bold"></h2>
+    <div class="flex justify-center items-center gap-5"><button id="item-minus" class="qty">−</button><b id="item-qty" class="text-2xl"></b><button id="item-plus" class="qty">+</button></div>
+    <textarea id="item-note" class="form-input" maxlength="100" placeholder="ملاحظة على الصنف، مثلاً: من غير بصل"></textarea>
+    <button id="item-add" class="add w-full"></button>
+  </div></div>`);
+let picked, pickedQty;
+const drawQty = () => {
+    $('item-qty').innerText = pickedQty;
+    $('item-add').innerText = `${translations[currentLang].addCart} • ${picked.price * pickedQty} ${translations[currentLang].currency}`;
+};
+const closeItem = () => { $('item-sheet').classList.remove('open'); document.body.classList.remove('no-scroll'); };
+$('menu-container').addEventListener('click', e => {
+    const dish = e.target.closest('.dish');
+    if (!dish || e.target.closest('button')) return;
+    const id = Number(dish.querySelector('.add').getAttribute('onclick').match(/\d+/)[0]);
+    picked = menuData.find(i => i.id === id);
+    pickedQty = 1;
+    $('item-img').src = picked.img;
+    $('item-name').innerText = picked.name;
+    $('item-note').value = (cart.find(i => i.id === id) || {}).note || '';
+    drawQty();
+    $('item-sheet').classList.add('open');
+    document.body.classList.add('no-scroll');
+});
+$('item-sheet').onclick = e => { if (e.target.id === 'item-sheet') closeItem(); };
+$('item-close').onclick = closeItem;
+$('item-minus').onclick = () => { pickedQty = Math.max(1, pickedQty - 1); drawQty(); };
+$('item-plus').onclick = () => { pickedQty++; drawQty(); };
+$('item-add').onclick = () => {
+    addToCart(picked.id);
+    const line = cart.find(i => i.id === picked.id);
+    line.quantity += pickedQty - 1;
+    line.note = $('item-note').value.trim();
+    saveCart(); updateCartBadge(); closeItem();
+};
+
+// الملاحظات تظهر في السلة والمراجعة ورسالة الواتساب
+const noteList = () => cart.filter(i => i.note).map(i => `• ${i.name}: ${i.note}`);
+function showNotes(box) {
+    [...box.children].forEach((row, k) => {
+        if (!cart[k] || !cart[k].note) return;
+        const small = document.createElement('small');
+        small.className = 'block';
+        small.textContent = '📝 ' + cart[k].note;
+        row.firstElementChild.appendChild(small);
+    });
+}
+const plainCart = renderCartItems;
+renderCartItems = function () { plainCart(); showNotes($('cart-items')); };
+const plainStep = goStep;
+goStep = function (n, force) { plainStep(n, force); showNotes($('chk-items')); };
+
+// ===== اطلب تاني =====
+const FIELDS = ['chk-name', 'chk-phone', 'chk-area', 'chk-address'];
+const lastOrder = () => { try { return JSON.parse(localStorage.getItem('omHashemLast')); } catch (e) { return null; } };
+$('search-input').parentElement.insertAdjacentHTML('beforebegin', '<button id="reorder" class="hidden">🔁 اطلب تاني نفس طلبك الأخير</button>');
+show('reorder', !!lastOrder());
+const plainMessage = buildMessage;
+buildMessage = function () {
+    try {
+        localStorage.setItem('omHashemLast', JSON.stringify({
+            items: cart.map(i => ({ id: i.id, quantity: i.quantity, note: i.note || '' })),
+            fields: FIELDS.map(f => $(f).value)
+        }));
+        show('reorder', true);
+    } catch (e) {}
+    const notes = noteList();
+    return plainMessage() + (notes.length ? '\n\nملاحظات الأصناف:\n' + notes.join('\n') : '');
+};
+$('reorder').onclick = () => {
+    const last = lastOrder();
+    if (!last) return;
+    last.items.forEach(saved => {
+        const item = menuData.find(m => m.id === saved.id); // السعر الحالي من المنيو
+        if (!item) return;
+        const line = cart.find(i => i.id === saved.id);
+        if (line) Object.assign(line, saved);
+        else cart.push({ ...item, ...saved });
+    });
+    FIELDS.forEach((f, k) => { if (!$(f).value || f === 'chk-area') $(f).value = last.fields[k]; });
+    saveCart(); updateCartBadge(); openCart();
+};
+                                 
