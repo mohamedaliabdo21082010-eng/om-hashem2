@@ -1,31 +1,40 @@
-const CACHE_NAME = 'om-hashem-v3';
-const ASSETS = [
-  './',
-  './index.html',
-  './app.js',
-  './manifest.json',
-  './ad-banner.png.png',
-  './food.jpg.png',
-  './photo om hashem.jpg.png',
-  'https://cdn.tailwindcss.com',
-  'https://fonts.googleapis.com/css2?family=Cairo:wght@400;700;900&display=swap'
-];
+const CACHE_NAME = 'om-hashem-v6';
+const LOCAL = ['./', './index.html', './app.js', './upgrade.js', './upgrade.css', './theme.js', './theme.css', './manifest.json',
+  './food.jpg.png', './photo om hashem.jpg.png', './ad-banner.png.png'];
+const TAILWIND = 'https://cdn.tailwindcss.com/';
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
-  e.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)));
+  e.waitUntil(caches.open(CACHE_NAME).then((c) => Promise.all([
+    ...LOCAL.map((url) => c.add(url).catch(() => {})),
+    fetch(TAILWIND, { mode: 'no-cors' }).then((res) => c.put(TAILWIND, res)).catch(() => {})
+  ])));
 });
 
 self.addEventListener('activate', (e) => {
-  e.waitUntil(
-    caches.keys().then((keyList) => {
-      return Promise.all(keyList.map((key) => {
-        if (key !== CACHE_NAME) return caches.delete(key);
-      }));
-    })
-  );
+  e.waitUntil(caches.keys()
+    .then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
 
+function fromNetwork(request) {
+  return fetch(request).then((res) => {
+    if (res.ok || res.type === 'opaque') {
+      const copy = res.clone();
+      caches.open(CACHE_NAME).then((c) => c.put(request, copy));
+    }
+    return res;
+  });
+}
+
 self.addEventListener('fetch', (e) => {
-  e.respondWith(caches.match(e.request).then((res) => res || fetch(e.request)));
+  if (e.request.method !== 'GET') return;
+  const url = new URL(e.request.url);
+  if (url.origin === self.location.origin) {
+    // ملفات الموقع: النت الأول، ولو مفيش نت من المحفوظ
+    e.respondWith(fromNetwork(e.request).catch(() => caches.match(e.request, { ignoreSearch: true })));
+  } else if (/tailwindcss\.com|fonts\.(googleapis|gstatic)\.com/.test(url.host)) {
+    // التنسيقات والخطوط: من المحفوظ الأول
+    e.respondWith(caches.match(e.request).then((hit) => hit || fromNetwork(e.request)));
+  }
 });
