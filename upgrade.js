@@ -190,4 +190,3 @@ function fadeOut(id) {
 closeCart = () => fadeOut('cart-modal');
 const oldToggleSettings = toggleSettings;
 toggleSettings = () => $('settings-modal').classList.contains('hidden-screen') ? oldToggleSettings() : fadeOut('settings-modal');
-                
