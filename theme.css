@@ -109,4 +109,3 @@ h1, h2 { font-family:'Reem Kufi','IBM Plex Sans Arabic',sans-serif; }
 #item-sheet img { width:100%; height:min(36vh,260px); object-fit:cover; border-radius:120px 120px 10px 10px; }
 .qty { width:48px; height:48px; border:1px solid var(--brass); border-radius:50%; font-size:1.4rem; }
 #reorder { display:block; width:100%; margin-bottom:1rem; padding:.8rem; border:2px dashed var(--brass); border-radius:14px; font-weight:700; background:var(--paper); }
-        
