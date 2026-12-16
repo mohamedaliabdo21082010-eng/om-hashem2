@@ -191,4 +191,4 @@ $('reorder').onclick = () => {
     FIELDS.forEach((f, k) => { if (!$(f).value || f === 'chk-area') $(f).value = last.fields[k]; });
     saveCart(); updateCartBadge(); openCart();
 };
-                                 
+                                                       
