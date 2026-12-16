@@ -332,7 +332,7 @@ function sendOrderToWhatsApp() {
     const name = document.getElementById('cust-name').value.trim();
     const phone = document.getElementById('cust-phone').value.trim();
     const type = document.querySelector('input[name="orderType"]:checked').value;
-    const address = document.getElementById('cust-address').value.trim();
+    const address = docum
     openCheckout();
 }
 
