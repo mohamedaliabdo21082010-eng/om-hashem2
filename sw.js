@@ -1,5 +1,5 @@
-const CACHE_NAME = 'om-hashem-v7';
-const LOCAL = ['./', './index.html', './app.js', './upgrade.js', './upgrade.css', './theme.js', './theme.css', './manifest.json',
+const CACHE_NAME = 'om-hashem-v8';
+const LOCAL = ['./', './index.html', './app.js', './upgrade.js', './upgrade.css', './theme.js', './theme.css', './depth.css', './depth.js', './manifest.json',
   './food.jpg.png', './photo om hashem.jpg.png', './ad-banner.png.png'];
 const TAILWIND = 'https://cdn.tailwindcss.com/';
 
@@ -38,4 +38,3 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(caches.match(e.request).then((hit) => hit || fromNetwork(e.request)));
   }
 });
-  
