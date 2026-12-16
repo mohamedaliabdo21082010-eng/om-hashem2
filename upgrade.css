@@ -25,4 +25,3 @@ button:active { transform: scale(.95); }
 @keyframes drawer { from { transform:translateX(100%); } }
 @keyframes bump { 50% { transform:scale(1.35); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } .card, .panel { opacity:1; transform:none !important; } }
-       
